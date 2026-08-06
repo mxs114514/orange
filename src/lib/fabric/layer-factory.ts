@@ -1,6 +1,4 @@
-import type { EditorLayer, Rect } from "@/types/editor";
-import { renderArtText } from "@/lib/lettering/renderer";
-import { renderDecorations } from "@/lib/decorations/decoration-renderer";
+import type { EditorLayer } from "@/types/editor";
 import { createLayerControls } from "./layer-controls";
 
 // 动态导入后的 Fabric 模块类型，避免客户端包在服务端预先求值。
@@ -36,24 +34,8 @@ function applyLayerProps(object: FabricLayer, layer: EditorLayer, fabric: Fabric
 export async function buildFabricLayer(
   fabric: FabricModule,
   layer: EditorLayer,
-  canvasWidth: number,
-  canvasHeight: number,
-  textBounds: Rect[],
   onDelete: (id: string) => void
 ): Promise<FabricLayer> {
-  // 三类领域图层各自渲染为位图，再由 Fabric 统一处理选择与变换。
-  if (layer.type === "artText") {
-    const art = await renderArtText(layer, canvasWidth, canvasHeight);
-    const object = new fabric.FabricImage(art.canvas) as FabricLayer;
-    applyLayerProps(object, layer, fabric, onDelete);
-    return object;
-  }
-  if (layer.type === "autoDecoration") {
-    const decoration = renderDecorations(layer, canvasWidth, canvasHeight, textBounds);
-    const object = new fabric.FabricImage(decoration) as FabricLayer;
-    applyLayerProps(object, layer, fabric, onDelete);
-    return object;
-  }
   // 上传图和内置贴图都使用 URL 异步解码，保持相同的图片图层接口。
   const object = (await fabric.FabricImage.fromURL(layer.source)) as FabricLayer;
   applyLayerProps(object, layer, fabric, onDelete);

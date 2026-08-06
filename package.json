@@ -1,5 +1,5 @@
 {
-  "name": "earth-lettering-studio",
+  "name": "earth-sticker-studio",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -7,15 +7,12 @@
     "build": "next build",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:watch": "vitest",
-    "atlas:build": "node scripts/build-glyph-atlas.mjs",
-    "atlas:check": "node scripts/build-glyph-atlas.mjs --check"
+    "test:watch": "vitest"
   },
   "dependencies": {
     "fabric": "^6.6.0",
     "lucide-react": "^0.468.0",
     "next": "^16.0.0",
-    "opentype.js": "^1.3.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "zustand": "^5.0.0"

@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import type { ArtTextLayer, EditorDocument, EditorLayer, ImageLayer } from "@/types/editor";
+import type { EditorDocument, EditorLayer, ImageLayer } from "@/types/editor";
 import { createInitialDocument, duplicateLayer } from "./editor-document";
 
 type EditorSnapshot = {
@@ -24,7 +24,6 @@ type EditorState = {
   removeLayer: (id: string) => void;
   selectLayer: (id: string | null) => void;
   duplicateSelectedLayer: () => void;
-  shuffleDecorations: () => void;
   undo: () => void;
   redo: () => void;
 };
@@ -61,29 +60,15 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
   updateLayer: (id, patch) => {
     const state = get();
-    const targetLayer = state.document.layers.find((layer) => layer.id === id);
-    const textStylePatch = patch as Partial<ArtTextLayer>;
-    const shouldSyncDecorationColors =
-      targetLayer?.type === "artText" &&
-      (textStylePatch.color !== undefined || textStylePatch.accentColor !== undefined);
-    const primaryColor = textStylePatch.color ?? (targetLayer?.type === "artText" ? targetLayer.color : "");
-    const accentColor = textStylePatch.accentColor ?? (targetLayer?.type === "artText" ? targetLayer.accentColor : "");
     const document = {
       ...state.document,
-      // 艺术字是自动点缀的配色源；主色同时替代原先独立的天空色，保持两层统一。
-      layers: state.document.layers.map((layer) => {
-        if (layer.id === id) return { ...layer, ...patch } as EditorLayer;
-        if (shouldSyncDecorationColors && layer.type === "autoDecoration") {
-          return { ...layer, primaryColor, skyColor: primaryColor, accentColor };
-        }
-        return layer;
-      }),
+      layers: state.document.layers.map((layer) => (layer.id === id ? { ...layer, ...patch } : layer)),
     };
     get().setDocument(document);
   },
   addLayer: (layer) => {
     // 背景图只能存在一张，通用入口收到背景图时也统一走替换逻辑。
-    if (layer.type === "image" && layer.assetKind === "upload") {
+    if (layer.assetKind === "upload") {
       get().setBaseImage(layer);
       return;
     }
@@ -131,17 +116,6 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       get().setDocument(document);
       set({ selectedLayerId: document.layers.at(-1)?.id ?? null });
     }
-  },
-  // 只更换种子即可生成另一套可复现的装饰布局。
-  shuffleDecorations: () => {
-    const state = get();
-    const document = {
-      ...state.document,
-      layers: state.document.layers.map((layer) =>
-        layer.type === "autoDecoration" ? { ...layer, seed: Math.floor(Math.random() * 2 ** 31) } : layer,
-      ),
-    };
-    get().setDocument(document);
   },
   // 撤销和重做交换当前快照与目标栈顶，保持两个栈的对称性。
   undo: () => {

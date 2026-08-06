@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, EyeOff, Lock, Unlock, Copy, Trash2, Sparkles } from "lucide-react";
+import { Eye, EyeOff, Lock, Unlock, Copy, Trash2 } from "lucide-react";
 import { getImageLayerKindLabel, isBaseImage } from "@/lib/editor/image-layer";
 import { useEditorStore } from "@/store/editor-store";
 
@@ -13,8 +13,7 @@ export function LayerPanel() {
   const removeLayer = useEditorStore((state) => state.removeLayer);
   const duplicate = useEditorStore((state) => state.duplicateSelectedLayer);
   const selectedLayer = document.layers.find((layer) => layer.id === selectedLayerId);
-  const canDuplicateSelectedLayer =
-    Boolean(selectedLayer) && !(selectedLayer?.type === "image" && isBaseImage(selectedLayer));
+  const canDuplicateSelectedLayer = selectedLayer !== undefined && !isBaseImage(selectedLayer);
 
   return (
     <aside className="panel layer-panel">
@@ -32,18 +31,10 @@ export function LayerPanel() {
             className={`layer-row ${layer.id === selectedLayerId ? "is-selected" : ""}`}
             onClick={() => selectLayer(layer.id)}
           >
-            <span className="layer-swatch">
-              {layer.type === "artText" ? "字" : layer.type === "image" ? "图" : <Sparkles size={15} />}
-            </span>
+            <span className="layer-swatch">图</span>
             <span className="layer-name">
               <strong>{layer.name}</strong>
-              <small>
-                {layer.type === "autoDecoration"
-                  ? "自动点缀"
-                  : layer.type === "artText"
-                    ? layer.text || "空文字"
-                    : getImageLayerKindLabel(layer)}
-              </small>
+              <small>{getImageLayerKindLabel(layer)}</small>
             </span>
             <span className="layer-icons" onClick={(event) => event.stopPropagation()}>
               <i onClick={() => updateLayer(layer.id, { visible: !layer.visible })}>

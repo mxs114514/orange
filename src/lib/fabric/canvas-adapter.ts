@@ -1,4 +1,4 @@
-import type { EditorDocument, EditorLayer, Rect } from "@/types/editor";
+import type { EditorDocument, EditorLayer } from "@/types/editor";
 import { getCanvasPreviewZoom } from "@/lib/editor/canvas-size";
 import type { FabricLayer, FabricModule } from "./layer-factory";
 import { buildFabricLayer } from "./layer-factory";
@@ -60,21 +60,8 @@ export async function syncFabricCanvas(
   canvas.clear();
   // Fabric 的 clear 会重置 backgroundColor，需在重建对象后恢复白色画布。
   canvas.backgroundColor = "#fff";
-  // 先估算文字保护区，供背景点缀规避文字主体。
-  const textBounds: Rect[] = [];
-  const textLayers = document.layers.filter((layer) => layer.type === "artText" && layer.visible);
-  for (const layer of textLayers) {
-    textBounds.push({
-      left: layer.x - 340 * layer.scaleX,
-      right: layer.x + 340 * layer.scaleX,
-      top: layer.y - 120 * layer.scaleY,
-      bottom: layer.y + 120 * layer.scaleY,
-    });
-  }
   const objects = await Promise.all(
-    document.layers.map((layer) =>
-      buildFabricLayer(fabric, layer, document.width, document.height, textBounds, onDelete),
-    ),
+    document.layers.map((layer) => buildFabricLayer(fabric, layer, onDelete)),
   );
   objects.forEach((object) => canvas.add(object));
   restoreFabricSelection(canvas, objects, selectedLayerId);

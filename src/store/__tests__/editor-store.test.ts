@@ -62,6 +62,28 @@ describe("editor store", () => {
     expect(useEditorStore.getState().document.layers).toEqual([secondBaseImage]);
   });
 
+  it("persists image-layer transform updates", () => {
+    const sticker = createImageLayer("sticker-1", "sticker");
+    useEditorStore.getState().addLayer(sticker);
+
+    useEditorStore.getState().updateLayer(sticker.id, {
+      x: 512,
+      y: 256,
+      scaleX: 1.4,
+      scaleY: 0.8,
+      rotation: 18,
+    });
+
+    expect(useEditorStore.getState().document.layers[0]).toMatchObject({
+      id: sticker.id,
+      x: 512,
+      y: 256,
+      scaleX: 1.4,
+      scaleY: 0.8,
+      rotation: 18,
+    });
+  });
+
   it("selects a remaining layer after undoing a base-image replacement", () => {
     const firstBaseImage = createImageLayer("base-1", "upload");
     const secondBaseImage = createImageLayer("base-2", "upload");

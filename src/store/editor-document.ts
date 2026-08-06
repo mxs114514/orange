@@ -21,8 +21,8 @@ export function duplicateLayer(document: EditorDocument, layerId: string): Edito
     return document;
   }
   const source = document.layers[index];
-  // 自动点缀和唯一背景图都不能复制，避免破坏各自的文档不变量。
-  if (source.type === "autoDecoration" || (source.type === "image" && source.assetKind === "upload")) {
+  // 背景图在同一作品中唯一，不能通过复制产生第二张。
+  if (source.assetKind === "upload") {
     return document;
   }
   const duplicate = copyLayer(source, `${source.type}-${crypto.randomUUID()}`);
