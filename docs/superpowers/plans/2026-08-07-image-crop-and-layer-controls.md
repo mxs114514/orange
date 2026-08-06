@@ -85,7 +85,7 @@
 
 - [ ] **Step 1: 写出 Fabric 映射失败测试**
 
-  断言背景对象获得 `cropX`、`cropY`、`width`、`height` 并固定在裁剪尺寸中心，且不提供普通图层控件；断言贴图对象应用 `flipX`；断言控件返回 `rotate`（左上）、`delete`（右上）、`flip`（左下）、`scale`（右下），并分别检查位置与触发的镜像回调。
+  断言背景对象获得 `cropX`、`cropY`、`width`、`height` 并固定在裁剪尺寸中心，保持 `selectable: true` 与 `evented: true` 以接收预览手势但不提供普通图层控件；断言贴图对象应用 `flipX`；断言控件返回 `rotate`（左上）、`delete`（右上）、`flip`（左下）、`scale`（右下），并分别检查位置与触发的镜像回调。
 
 - [ ] **Step 2: 运行测试，确认失败**
 
@@ -95,7 +95,7 @@
 
 - [ ] **Step 3: 实现 Fabric 映射与直观图标**
 
-  在工厂按联合类型分支设置背景裁剪属性与固定选择行为；将贴图 `flipX` 写入对象。扩展 `createLayerControls` 以接受镜像回调，使用 Fabric 的中心旋转处理器实现左上拖拽旋转，使用白底深蓝描边圆形按钮绘制清晰的圆弧箭头和左右镜像轴线图标，左下点击切换 `flipX`；保留右侧删除与等比缩放。
+  在工厂按联合类型分支设置背景裁剪属性与固定选择行为：背景保持可选中、可接收事件，但 `controls` 始终为空；将贴图 `flipX` 写入对象。扩展 `createLayerControls` 以接受镜像回调，使用 Fabric 的中心旋转处理器实现左上拖拽旋转，使用白底深蓝描边圆形按钮绘制清晰的圆弧箭头和左右镜像轴线图标，左下点击切换 `flipX`；保留右侧删除与等比缩放。
 
 - [ ] **Step 4: 运行测试，确认通过**
 
@@ -148,7 +148,7 @@
 
 - [ ] **Step 1: 写出组件源代码失败测试**
 
-  添加断言：画布标题含在无背景时禁用的“裁剪”入口；预览控件的 DOM 顺序为 `ZoomOut`、带 `aria-live="polite"` 的只读百分比格、`ZoomIn`；裁剪模式显示确认和取消；背景的 `object:moving`/缩放分支不会调用 `updateLayer`。
+  添加断言：画布标题含在无背景时禁用的“裁剪”入口；预览控件的 DOM 顺序为 `ZoomOut`、带 `aria-live="polite"` 的只读百分比格、`ZoomIn`；裁剪模式显示确认和取消；背景的 `object:moving`/缩放分支不会调用 `updateLayer`；替换背景后会把 `.canvas-stage.scrollLeft`、`scrollTop` 归零。
 
 - [ ] **Step 2: 运行测试，确认失败**
 
@@ -158,7 +158,7 @@
 
 - [ ] **Step 3: 实现画布交互与样式**
 
-  读取共享的 `isCropping` 并保存叠层引用：进入模式时设置 `setCropping(true)`、清除普通选中、将所有业务图层设为 `selectable: false` 与 `evented: false` 后创建叠层；取消、确认或卸载时移除叠层、设置 `setCropping(false)` 并按文档重新应用普通图层交互。确认时读取框并调用 `cropCanvas` 后清理叠层。将背景对象的拖动转化为 `.canvas-stage.scrollLeft/scrollTop` 的反向变化；将背景缩放动作转化为预览倍率；每次背景手势后立即将对象的 `left`、`top`、`scaleX`、`scaleY`、`angle` 重置为文档值并调用 `setCoords()`。普通贴图的 `object:modified` 同步位置、缩放、旋转和 `flipX`。在缩小镜与放大镜之间插入只读倍率格，显示整数百分比。新增裁剪标题操作、裁剪框样式和倍率格样式，保持小屏布局可用。
+  读取共享的 `isCropping` 并保存叠层引用：进入模式时设置 `setCropping(true)`、清除普通选中、将所有业务图层设为 `selectable: false` 与 `evented: false` 后创建叠层；取消、确认或卸载时移除叠层、设置 `setCropping(false)` 并按文档重新应用普通图层交互。确认时读取框并调用 `cropCanvas` 后清理叠层。每次替换背景完成后，将 `.canvas-stage.scrollLeft`、`scrollTop` 重置为 `0`。将背景对象的拖动转化为 `.canvas-stage.scrollLeft/scrollTop` 的反向变化；将背景缩放动作转化为预览倍率；每次背景手势后立即将对象的 `left`、`top`、`scaleX`、`scaleY`、`angle` 重置为文档值并调用 `setCoords()`。普通贴图的 `object:modified` 同步位置、缩放、旋转和 `flipX`。在缩小镜与放大镜之间插入只读倍率格，显示整数百分比。新增裁剪标题操作、裁剪框样式和倍率格样式，保持小屏布局可用。
 
 - [ ] **Step 4: 运行组件测试，确认通过**
 
