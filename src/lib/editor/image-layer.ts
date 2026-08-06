@@ -1,7 +1,7 @@
-import type { ImageLayer } from "@/types/editor";
+import type { BaseImageLayer, ImageLayer, StickerImageLayer } from "@/types/editor";
 
 // 背景图由上传类型标识，贴图则可由预设或素材库上传入口重复添加。
-export function isBaseImage(layer: ImageLayer): boolean {
+export function isBaseImage(layer: ImageLayer): layer is BaseImageLayer {
   return layer.assetKind === "upload";
 }
 
@@ -10,13 +10,13 @@ export function getImageLayerKindLabel(layer: ImageLayer): "背景图" | "贴图
   return isBaseImage(layer) ? "背景图" : "贴图";
 }
 
-type CreateImageLayerOptions = Pick<ImageLayer, "source" | "name" | "assetKind"> & {
+type CreateImageLayerOptions = Pick<StickerImageLayer, "source" | "name" | "assetKind"> & {
   width: number;
   height: number;
 };
 
 // 两个上传入口共用初始变换，保证新背景图和贴图都从画布中心开始编辑。
-export function createImageLayer({ source, name, assetKind, width, height }: CreateImageLayerOptions): ImageLayer {
+export function createImageLayer({ source, name, assetKind, width, height }: CreateImageLayerOptions): StickerImageLayer {
   return {
     id: `image-${crypto.randomUUID()}`,
     name,
@@ -31,16 +31,17 @@ export function createImageLayer({ source, name, assetKind, width, height }: Cre
     opacity: 1,
     visible: true,
     locked: false,
+    flipX: false,
   };
 }
 
-type CreateBaseImageLayerOptions = Pick<ImageLayer, "source" | "name"> & {
+type CreateBaseImageLayerOptions = Pick<BaseImageLayer, "source" | "name"> & {
   width: number;
   height: number;
 };
 
 // 背景图的原始尺寸就是文档尺寸，因此以 1 倍缩放完整覆盖画布。
-export function createBaseImageLayer({ source, name, width, height }: CreateBaseImageLayerOptions): ImageLayer {
+export function createBaseImageLayer({ source, name, width, height }: CreateBaseImageLayerOptions): BaseImageLayer {
   return {
     id: `image-${crypto.randomUUID()}`,
     name,
@@ -55,5 +56,9 @@ export function createBaseImageLayer({ source, name, width, height }: CreateBase
     opacity: 1,
     visible: true,
     locked: false,
+    cropX: 0,
+    cropY: 0,
+    cropWidth: width,
+    cropHeight: height,
   };
 }

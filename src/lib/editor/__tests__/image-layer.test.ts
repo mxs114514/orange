@@ -16,6 +16,10 @@ const baseImage: ImageLayer = {
   opacity: 1,
   visible: true,
   locked: false,
+  cropX: 0,
+  cropY: 0,
+  cropWidth: 1600,
+  cropHeight: 743,
 };
 
 // 统一图片图层的业务判断，避免各个面板对背景图和贴图产生不同解释。
@@ -23,7 +27,7 @@ describe("image layer helpers", () => {
   it("identifies the unique base image and its Chinese label", () => {
     expect(isBaseImage(baseImage)).toBe(true);
     expect(getImageLayerKindLabel(baseImage)).toBe("背景图");
-    expect(getImageLayerKindLabel({ ...baseImage, assetKind: "sticker" })).toBe("贴图");
+    expect(getImageLayerKindLabel({ ...baseImage, assetKind: "sticker", flipX: false })).toBe("贴图");
   });
 
   it("creates a centered editable image layer", () => {
@@ -42,6 +46,7 @@ describe("image layer helpers", () => {
       opacity: 1,
       visible: true,
       locked: false,
+      flipX: false,
     });
   });
 
@@ -59,6 +64,10 @@ describe("image layer helpers", () => {
       opacity: 1,
       visible: true,
       locked: false,
+      cropX: 0,
+      cropY: 0,
+      cropWidth: 3024,
+      cropHeight: 4032,
     });
   });
 });

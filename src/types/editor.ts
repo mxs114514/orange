@@ -16,14 +16,30 @@ export type BaseLayer = Transform & {
   locked: boolean;
 };
 
-export type ImageLayer = BaseLayer & {
+type ImageLayerBase = BaseLayer & {
   type: "image";
   source: string;
-  assetKind: "upload" | "sticker";
 };
 
-// 可编辑文档只保存图片图层，上传图和内置贴图通过来源字段区分。
-export type EditorLayer = ImageLayer;
+// 背景图保存原始资源的可见区域，裁剪只更新这些坐标而不改写图片像素。
+export type BaseImageLayer = ImageLayerBase & {
+  assetKind: "upload";
+  cropX: number;
+  cropY: number;
+  cropWidth: number;
+  cropHeight: number;
+};
+
+// 贴图保留完整资源，并可独立进行左右镜像。
+export type StickerImageLayer = ImageLayerBase & {
+  assetKind: "sticker";
+  flipX: boolean;
+};
+
+export type ImageLayer = BaseImageLayer | StickerImageLayer;
+
+// 可编辑文档只保存背景图和贴图，两者通过 assetKind 形成可收窄的联合类型。
+export type EditorLayer = BaseImageLayer | StickerImageLayer;
 
 // 编辑文档是可撤销、可重建画布的唯一业务数据来源。
 export type EditorDocument = {
