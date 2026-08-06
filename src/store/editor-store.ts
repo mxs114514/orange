@@ -3,10 +3,12 @@
 import { create } from "zustand";
 import type { EditorDocument, EditorLayer, ImageLayer } from "@/types/editor";
 import { createInitialDocument, duplicateLayer } from "./editor-document";
+import { applyCanvasCrop, type CropFrame } from "@/lib/editor/crop";
 
 type EditorSnapshot = {
   document: EditorDocument;
   previewZoom: number;
+  isCropping: boolean;
 };
 
 // 领域文档、当前选择和撤销栈共用一个状态源，避免画布与面板出现不同步。
@@ -21,6 +23,8 @@ type EditorState = {
   addLayer: (layer: EditorLayer) => void;
   setBaseImage: (layer: ImageLayer, size?: Pick<EditorDocument, "width" | "height">) => void;
   setPreviewZoom: (zoom: number) => void;
+  cropCanvas: (frame: CropFrame) => void;
+  setCropping: (isCropping: boolean) => void;
   removeLayer: (id: string) => void;
   selectLayer: (id: string | null) => void;
   duplicateSelectedLayer: () => void;
@@ -47,6 +51,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   document: createInitialDocument(),
   selectedLayerId: null,
   previewZoom: 1,
+  isCropping: false,
   undoStack: [],
   redoStack: [],
   // 所有可撤销编辑统一经此入口，历史最多保留最近 30 个版本。
@@ -92,12 +97,13 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   setPreviewZoom: (previewZoom) => {
     const state = get();
     if (previewZoom === state.previewZoom) return;
-    set({
-      previewZoom,
-      undoStack: [...state.undoStack.slice(-29), createSnapshot(state)],
-      redoStack: [],
-    });
+    set({ previewZoom });
   },
+  cropCanvas: (frame) => {
+    const state = get();
+    get().setDocument(applyCanvasCrop(state.document, frame));
+  },
+  setCropping: (isCropping) => set({ isCropping }),
   // 所有图层均可删除；删除后优先选择原位置的下一层，避免操作上下文丢失。
   removeLayer: (id) => {
     const state = get();

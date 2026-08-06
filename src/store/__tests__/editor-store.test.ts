@@ -96,14 +96,33 @@ describe("editor store", () => {
     expect(useEditorStore.getState().selectedLayerId).toBe(firstBaseImage.id);
   });
 
-  it("records each preview zoom button click in undo and redo history", () => {
+  it("不会将预览倍率变更写入撤销与重做历史", () => {
     useEditorStore.getState().setPreviewZoom(1.05);
 
     expect(useEditorStore.getState().previewZoom).toBe(1.05);
+    expect(useEditorStore.getState().undoStack).toHaveLength(0);
     useEditorStore.getState().undo();
-    expect(useEditorStore.getState().previewZoom).toBe(1);
-
-    useEditorStore.getState().redo();
     expect(useEditorStore.getState().previewZoom).toBe(1.05);
+  });
+
+  it("将裁剪作为单次可撤销的文档变更，并保留画布外贴图", () => {
+    const background = {
+      ...createImageLayer("base-1", "upload"),
+      cropX: 0,
+      cropY: 0,
+      cropWidth: 1600,
+      cropHeight: 900,
+    };
+    const sticker = { ...createImageLayer("sticker-1", "sticker"), x: 600, y: 400, flipX: false };
+    useEditorStore.getState().setBaseImage(background, { width: 1600, height: 900 });
+    useEditorStore.getState().addLayer(sticker);
+
+    useEditorStore.getState().cropCanvas({ left: 200, top: 100, width: 1000, height: 700 });
+
+    expect(useEditorStore.getState().document).toMatchObject({ width: 1000, height: 700 });
+    expect(useEditorStore.getState().document.layers).toHaveLength(2);
+    expect(useEditorStore.getState().document.layers[1]).toMatchObject({ id: sticker.id, x: 400, y: 300 });
+    useEditorStore.getState().undo();
+    expect(useEditorStore.getState().document).toMatchObject({ width: 1600, height: 900 });
   });
 });
