@@ -12,7 +12,7 @@ export function ExportPanel() {
   const redo = useEditorStore((state) => state.redo);
   const undoStack = useEditorStore((state) => state.undoStack);
   const redoStack = useEditorStore((state) => state.redoStack);
-  // 文档尺寸即主图原始尺寸，导出不再提供额外倍率。
+  // 文档尺寸即背景图原始尺寸，导出不再提供额外倍率。
   const exportPng = () => {
     const canvas = getActiveFabricCanvas();
     if (canvas) downloadOriginalSizePng(canvas, "图片贴图作品.png");
@@ -30,7 +30,6 @@ export function ExportPanel() {
         </button>
       </div>
       <div className="export-copy">
-        <p className="eyebrow">导出原图大小 PNG</p>
         <h2>保存作品</h2>
         <span>
           {editorDocument.width} × {editorDocument.height} px
@@ -39,7 +38,7 @@ export function ExportPanel() {
       <div className="export-actions">
         <button className="primary-button" onClick={exportPng}>
           <Download size={16} />
-          导出原图大小 PNG
+          导出PNG
         </button>
       </div>
     </section>

@@ -33,4 +33,21 @@ describe("画布预览缩放", () => {
     expect(canvas.setViewportTransform).toHaveBeenCalledWith([0.238, 0, 0, 0.238, 0, 0]);
     vi.unstubAllGlobals();
   });
+
+  it("multiplies the preview-only button zoom with automatic fit", () => {
+    const stage = { clientWidth: 1000 } as HTMLElement;
+    const canvas = {
+      getElement: () => ({ closest: () => stage }),
+      setDimensions: vi.fn(),
+      setViewportTransform: vi.fn(),
+      requestRenderAll: vi.fn()
+    } as unknown as import("fabric").Canvas;
+    vi.stubGlobal("window", { getComputedStyle: () => ({ getPropertyValue: () => "640px" }) });
+
+    fitFabricCanvas(canvas, { width: 4000, height: 2000, previewBackground: "transparent", layers: [] }, 1.05);
+
+    expect(canvas.setDimensions).toHaveBeenCalledWith({ width: 999.6, height: 499.8 });
+    expect(canvas.setViewportTransform).toHaveBeenCalledWith([0.2499, 0, 0, 0.2499, 0, 0]);
+    vi.unstubAllGlobals();
+  });
 });

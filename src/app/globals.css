@@ -241,13 +241,36 @@ button {
   background: #172129;
 }
 .canvas-container {
-  max-width: 100%;
+  max-width: none;
   height: auto !important;
   box-shadow: 0 18px 44px rgba(21, 63, 87, 0.22);
 }
 .canvas-container canvas {
-  max-width: 100%;
+  max-width: none;
   height: auto !important;
+  touch-action: none;
+}
+.canvas-preview-controls {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 12px;
+}
+.canvas-preview-controls button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #cce0ec;
+  border-radius: 10px;
+  color: #356275;
+  background: #fff;
+  box-shadow: 0 5px 12px rgba(53, 90, 112, 0.08);
+}
+.canvas-preview-controls button:hover {
+  color: #176691;
+  border-color: #8cc4e2;
+  background: #eaf8ff;
 }
 .right-column {
   display: flex;
@@ -446,7 +469,6 @@ button {
   font-size: 10px;
 }
 .export-panel {
-  margin-top: auto;
   background: linear-gradient(135deg, #153f5c, #176fa0);
   color: #fff;
 }

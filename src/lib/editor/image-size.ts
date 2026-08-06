@@ -8,8 +8,11 @@ type DecodedImage = {
 
 type ImageFactory = () => DecodedImage;
 
-// 通过浏览器实际解码后的 naturalWidth / naturalHeight 获取主图原始像素尺寸。
-export function getImageNaturalSize(source: string, createImage: ImageFactory = () => new Image()): Promise<{ width: number; height: number }> {
+// 通过浏览器实际解码后的 naturalWidth / naturalHeight 获取背景图原始像素尺寸。
+export function getImageNaturalSize(
+  source: string,
+  createImage: ImageFactory = () => new Image(),
+): Promise<{ width: number; height: number }> {
   return new Promise((resolve, reject) => {
     const image = createImage();
     image.onload = () => {

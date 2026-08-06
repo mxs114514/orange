@@ -4,7 +4,7 @@ export function downloadOriginalSizePng(
   filename: string,
 ) {
   const link = document.createElement("a");
-  // 预览画布已按 zoom 缩小，导出用倒数倍率恢复主图原始像素尺寸。
+  // 预览画布已按 zoom 缩小，导出用倒数倍率恢复背景图原始像素尺寸。
   link.href = canvas.toDataURL({ format: "png", multiplier: 1 / canvas.getZoom() });
   link.download = filename;
   link.click();

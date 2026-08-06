@@ -17,18 +17,19 @@ function createImageLayer(id: string, assetKind: ImageLayer["assetKind"]): Image
     rotation: 0,
     opacity: 1,
     visible: true,
-    locked: false
+    locked: false,
   };
 }
 
-// 图片合成状态必须保证主图唯一、置底，并与当前选中图层保持一致。
+// 图片合成状态必须保证背景图唯一、置底，并与当前选中图层保持一致。
 describe("editor store", () => {
   beforeEach(() => {
     useEditorStore.setState({
       document: createInitialDocument(),
       selectedLayerId: null,
+      previewZoom: 1,
       undoStack: [],
-      redoStack: []
+      redoStack: [],
     });
   });
 
@@ -45,7 +46,7 @@ describe("editor store", () => {
     expect(useEditorStore.getState().document).toMatchObject({
       width: 3024,
       height: 4032,
-      layers: [secondBaseImage]
+      layers: [secondBaseImage],
     });
     expect(useEditorStore.getState().selectedLayerId).toBe(secondBaseImage.id);
   });
@@ -71,5 +72,16 @@ describe("editor store", () => {
 
     expect(useEditorStore.getState().document.layers).toEqual([firstBaseImage]);
     expect(useEditorStore.getState().selectedLayerId).toBe(firstBaseImage.id);
+  });
+
+  it("records each preview zoom button click in undo and redo history", () => {
+    useEditorStore.getState().setPreviewZoom(1.05);
+
+    expect(useEditorStore.getState().previewZoom).toBe(1.05);
+    useEditorStore.getState().undo();
+    expect(useEditorStore.getState().previewZoom).toBe(1);
+
+    useEditorStore.getState().redo();
+    expect(useEditorStore.getState().previewZoom).toBe(1.05);
   });
 });
