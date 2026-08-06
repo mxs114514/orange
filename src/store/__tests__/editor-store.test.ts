@@ -1,0 +1,75 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import type { ImageLayer } from "@/types/editor";
+import { createInitialDocument } from "../editor-document";
+import { useEditorStore } from "../editor-store";
+
+function createImageLayer(id: string, assetKind: ImageLayer["assetKind"]): ImageLayer {
+  return {
+    id,
+    name: id,
+    type: "image",
+    source: `blob:${id}`,
+    assetKind,
+    x: 800,
+    y: 372,
+    scaleX: 1,
+    scaleY: 1,
+    rotation: 0,
+    opacity: 1,
+    visible: true,
+    locked: false
+  };
+}
+
+// 图片合成状态必须保证主图唯一、置底，并与当前选中图层保持一致。
+describe("editor store", () => {
+  beforeEach(() => {
+    useEditorStore.setState({
+      document: createInitialDocument(),
+      selectedLayerId: null,
+      undoStack: [],
+      redoStack: []
+    });
+  });
+
+  it("uses the new base-image size and clears all existing stickers", () => {
+    const sticker = createImageLayer("sticker-1", "sticker");
+    const firstBaseImage = createImageLayer("base-1", "upload");
+    const secondBaseImage = createImageLayer("base-2", "upload");
+
+    useEditorStore.getState().addLayer(sticker);
+    useEditorStore.getState().setBaseImage(firstBaseImage, { width: 1600, height: 900 });
+    useEditorStore.getState().addLayer(sticker);
+    useEditorStore.getState().setBaseImage(secondBaseImage, { width: 3024, height: 4032 });
+
+    expect(useEditorStore.getState().document).toMatchObject({
+      width: 3024,
+      height: 4032,
+      layers: [secondBaseImage]
+    });
+    expect(useEditorStore.getState().selectedLayerId).toBe(secondBaseImage.id);
+  });
+
+  it("routes generic base-image additions through replacement and blocks base-image copies", () => {
+    const firstBaseImage = createImageLayer("base-1", "upload");
+    const secondBaseImage = createImageLayer("base-2", "upload");
+
+    useEditorStore.getState().addLayer(firstBaseImage);
+    useEditorStore.getState().addLayer(secondBaseImage);
+    useEditorStore.getState().duplicateSelectedLayer();
+
+    expect(useEditorStore.getState().document.layers).toEqual([secondBaseImage]);
+  });
+
+  it("selects a remaining layer after undoing a base-image replacement", () => {
+    const firstBaseImage = createImageLayer("base-1", "upload");
+    const secondBaseImage = createImageLayer("base-2", "upload");
+
+    useEditorStore.getState().setBaseImage(firstBaseImage);
+    useEditorStore.getState().setBaseImage(secondBaseImage);
+    useEditorStore.getState().undo();
+
+    expect(useEditorStore.getState().document.layers).toEqual([firstBaseImage]);
+    expect(useEditorStore.getState().selectedLayerId).toBe(firstBaseImage.id);
+  });
+});
