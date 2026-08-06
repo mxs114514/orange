@@ -23,7 +23,6 @@ export function EditorShell() {
         <div>
           <h1>直到大地变成一颗酸橙</h1>
         </div>
-        <span>浏览器本地生成</span>
       </header>
       <div className="workspace">
         <LayerPanel />

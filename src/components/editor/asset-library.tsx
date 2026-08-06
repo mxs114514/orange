@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ImagePlus, Upload } from "lucide-react";
 import { stickerCategories } from "@/lib/assets/catalog";
 import { createImageLayer } from "@/lib/editor/image-layer";
+import { reportRumEvent } from "@/lib/monitoring/rum";
 import { useEditorStore } from "@/store/editor-store";
 
 // 素材库将内置贴图和用户上传图片统一转换为可独立编辑的图片图层。
@@ -13,8 +14,10 @@ export function AssetLibrary() {
   const [activeCategoryId, setActiveCategoryId] = useState(stickerCategories[0].id);
   const activeCategory = stickerCategories.find((category) => category.id === activeCategoryId) ?? stickerCategories[0];
   // 素材库只创建贴图，背景图上传由画布中的独立入口负责。
-  const addSticker = (source: string, name: string) =>
+  const addSticker = (source: string, name: string, sourceType: "内置贴图" | "自定义贴图", sourceDetail: string) => {
     addLayer(createImageLayer({ source, name, assetKind: "sticker", width: document.width, height: document.height }));
+    reportRumEvent({ name: "添加贴图", ext1: sourceType, ext2: sourceDetail });
+  };
   const onStickerUpload = (file: File | undefined) => {
     if (!file) return;
     // 限制格式和体积，避免不受支持的解码或过大的浏览器内存占用。
@@ -22,7 +25,7 @@ export function AssetLibrary() {
       alert("请选择 25 MB 以内的 PNG、JPG 或 WebP 图片。");
       return;
     }
-    addSticker(URL.createObjectURL(file), file.name);
+    addSticker(URL.createObjectURL(file), file.name, "自定义贴图", file.type);
   };
   return (
     <section className="panel assets">
@@ -56,7 +59,7 @@ export function AssetLibrary() {
       </div>
       <div className="asset-grid">
         {activeCategory.assets.map((asset) => (
-          <button key={asset.id} onClick={() => addSticker(asset.source, asset.name)}>
+          <button key={asset.id} onClick={() => addSticker(asset.source, asset.name, "内置贴图", activeCategoryId)}>
             <img src={asset.thumbnail} alt="" />
             <span>{asset.name}</span>
           </button>

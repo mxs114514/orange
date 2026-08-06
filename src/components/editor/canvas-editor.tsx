@@ -7,6 +7,7 @@ import { getImageNaturalSize } from "@/lib/editor/image-size";
 import { getNextLayerScale, getNextPreviewZoom } from "@/lib/editor/zoom";
 import { fitFabricCanvas, setActiveFabricCanvas, syncFabricCanvas } from "@/lib/fabric/canvas-adapter";
 import type { FabricLayer } from "@/lib/fabric/layer-factory";
+import { getImageSizeBucket, reportRumEvent } from "@/lib/monitoring/rum";
 import { useEditorStore } from "@/store/editor-store";
 
 // 将领域文档同步到 Fabric 画布；滚轮与双指只缩放当前选中的图层。
@@ -34,6 +35,11 @@ export function CanvasEditor() {
     try {
       const size = await getImageNaturalSize(source);
       setBaseImage(createBaseImageLayer({ source, name: file.name, ...size }), size);
+      reportRumEvent({
+        name: "上传背景图",
+        ext1: file.type,
+        ext2: getImageSizeBucket(size.width, size.height),
+      });
     } catch {
       URL.revokeObjectURL(source);
       alert("无法读取该图片的尺寸，请更换图片后重试。");
@@ -57,7 +63,7 @@ export function CanvasEditor() {
         fabricCanvas.current = new fabric.Canvas(canvasElement.current, {
           preserveObjectStacking: true,
           selection: false,
-          backgroundColor: "rgba(0,0,0,0)",
+          backgroundColor: "#fff",
         });
         setActiveFabricCanvas(fabricCanvas.current);
       }

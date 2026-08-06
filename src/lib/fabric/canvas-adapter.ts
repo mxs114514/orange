@@ -58,6 +58,8 @@ export async function syncFabricCanvas(
   // 每次以领域文档重建对象，避免 Fabric 可变对象成为第二份状态来源。
   canvas.setDimensions({ width: document.width, height: document.height });
   canvas.clear();
+  // Fabric 的 clear 会重置 backgroundColor，需在重建对象后恢复白色画布。
+  canvas.backgroundColor = "#fff";
   // 先估算文字保护区，供背景点缀规避文字主体。
   const textBounds: Rect[] = [];
   const textLayers = document.layers.filter((layer) => layer.type === "artText" && layer.visible);

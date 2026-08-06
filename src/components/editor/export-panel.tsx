@@ -3,6 +3,7 @@
 import { Download, Redo2, Undo2 } from "lucide-react";
 import { downloadOriginalSizePng } from "@/lib/export/png";
 import { getActiveFabricCanvas } from "@/lib/fabric/canvas-adapter";
+import { getImageSizeBucket, getLayerCountBucket, reportRumEvent, reportRumTime } from "@/lib/monitoring/rum";
 import { useEditorStore } from "@/store/editor-store";
 
 // 导出面板复用当前 Fabric 实例，确保导出结果与用户正在查看的画布一致。
@@ -15,7 +16,26 @@ export function ExportPanel() {
   // 文档尺寸即背景图原始尺寸，导出不再提供额外倍率。
   const exportPng = () => {
     const canvas = getActiveFabricCanvas();
-    if (canvas) downloadOriginalSizePng(canvas, "图片贴图作品.png");
+    const imageSize = getImageSizeBucket(editorDocument.width, editorDocument.height);
+    const layerCount = getLayerCountBucket(editorDocument.layers.length);
+    reportRumEvent({ name: "开始导出PNG", ext1: imageSize, ext2: layerCount });
+
+    if (!canvas) {
+      reportRumEvent({ name: "导出PNG失败", ext1: "画布未就绪", ext2: imageSize, ext3: layerCount });
+      return;
+    }
+
+    const startedAt = performance.now();
+    try {
+      downloadOriginalSizePng(canvas, "图片贴图作品.png");
+      const duration = Math.round(performance.now() - startedAt);
+      reportRumEvent({ name: "导出PNG完成", ext1: imageSize, ext2: layerCount });
+      reportRumTime({ name: "导出PNG耗时", duration, ext1: imageSize, ext2: layerCount });
+    } catch (error) {
+      const failureType = error instanceof DOMException ? error.name : "生成图片失败";
+      reportRumEvent({ name: "导出PNG失败", ext1: failureType, ext2: imageSize, ext3: layerCount });
+      alert("导出失败，请检查图片后重试。");
+    }
   };
   return (
     <section className="panel export-panel">

@@ -469,20 +469,14 @@ button {
   font-size: 10px;
 }
 .export-panel {
-  background: linear-gradient(135deg, #153f5c, #176fa0);
-  color: #fff;
+  background: rgba(255, 255, 255, 0.76);
+  color: var(--ink);
 }
-.export-panel .eyebrow,
-.export-copy span {
-  color: #b9dcec;
+.export-panel .export-copy span {
+  color: #6f8695;
 }
 .export-copy {
   margin: 15px 0;
-}
-.export-actions button {
-  border-color: #6ba9c9;
-  color: #e8f7ff;
-  background: transparent;
 }
 .export-actions .primary-button {
   flex: 1.8;
