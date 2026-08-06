@@ -9,7 +9,7 @@ class TestControl {
 }
 
 describe("图层选中控件", () => {
-  it("places delete and proportional scale controls on the right corners", () => {
+  it("在四角放置旋转、删除、镜像和等比缩放控件", () => {
     const onDelete = vi.fn();
     const fabric = {
       Control: TestControl,
@@ -20,7 +20,9 @@ describe("图层选中控件", () => {
       }
     } as unknown as FabricModule;
 
-    const controls = createLayerControls(fabric, onDelete);
+    const controls = createLayerControls(fabric, onDelete, vi.fn());
+
+    expect(controls.rotate).toMatchObject({ x: -0.5, y: -0.5, cursorStyle: "crosshair" });
 
     expect(controls.delete).toMatchObject({
       x: 0.5,
@@ -36,6 +38,20 @@ describe("图层选中控件", () => {
       sizeX: 44,
       touchSizeX: 64
     });
+    expect(controls.flip).toMatchObject({ x: -0.5, y: 0.5, cursorStyle: "pointer" });
+  });
+
+  it("切换被点击贴图的左右镜像", () => {
+    const onFlip = vi.fn();
+    const fabric = {
+      Control: TestControl,
+      controlsUtils: { scalingEqually: vi.fn(), rotationWithSnapping: vi.fn(), wrapWithFixedAnchor: vi.fn((handler) => handler) }
+    } as unknown as FabricModule;
+    const controls = createLayerControls(fabric, vi.fn(), onFlip);
+    const flip = controls.flip as unknown as { mouseUpHandler: (event: object, transform: { target: { layerId: string } }) => boolean };
+
+    expect(flip.mouseUpHandler({}, { target: { layerId: "sticker-1" } })).toBe(true);
+    expect(onFlip).toHaveBeenCalledWith("sticker-1");
   });
 
   it("deletes the layer represented by the clicked delete control", () => {

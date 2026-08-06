@@ -1,6 +1,7 @@
 import type { FabricLayer, FabricModule } from "./layer-factory";
 
 type DeleteLayer = (id: string) => void;
+type FlipLayer = (id: string) => void;
 
 function drawControlBase(context: CanvasRenderingContext2D, left: number, top: number, fill: string) {
   context.save();
@@ -52,9 +53,63 @@ function renderScaleControl(context: CanvasRenderingContext2D, left: number, top
   context.restore();
 }
 
+function renderRotateControl(context: CanvasRenderingContext2D, left: number, top: number) {
+  drawControlBase(context, left, top, "#ffffff");
+  context.save();
+  context.translate(left, top);
+  context.strokeStyle = "#183047";
+  context.lineWidth = 2.5;
+  context.lineCap = "round";
+  context.beginPath();
+  context.arc(0, 0, 9, -0.25, Math.PI * 1.45);
+  context.stroke();
+  context.beginPath();
+  context.moveTo(-9, -2);
+  context.lineTo(-9, 5);
+  context.lineTo(-3, 4);
+  context.stroke();
+  context.restore();
+}
+
+function renderFlipControl(context: CanvasRenderingContext2D, left: number, top: number) {
+  drawControlBase(context, left, top, "#ffffff");
+  context.save();
+  context.translate(left, top);
+  context.strokeStyle = "#183047";
+  context.lineWidth = 2.5;
+  context.lineCap = "round";
+  context.beginPath();
+  context.moveTo(0, -10);
+  context.lineTo(0, 10);
+  context.moveTo(-10, 0);
+  context.lineTo(-3, -5);
+  context.moveTo(-10, 0);
+  context.lineTo(-3, 5);
+  context.moveTo(10, 0);
+  context.lineTo(3, -5);
+  context.moveTo(10, 0);
+  context.lineTo(3, 5);
+  context.stroke();
+  context.restore();
+}
+
 // 选中图层只显示删除与等比缩放两个直接操作，减少默认控件造成的干扰。
-export function createLayerControls(fabric: FabricModule, onDelete: DeleteLayer) {
+export function createLayerControls(fabric: FabricModule, onDelete: DeleteLayer, onFlip: FlipLayer = () => undefined) {
   return {
+    rotate: new fabric.Control({
+      x: -0.5,
+      y: -0.5,
+      offsetX: -8,
+      offsetY: -8,
+      cursorStyle: "crosshair",
+      sizeX: 44,
+      sizeY: 44,
+      touchSizeX: 64,
+      touchSizeY: 64,
+      actionName: "rotate",
+      actionHandler: fabric.controlsUtils.rotationWithSnapping,
+      render: renderRotateControl,
+    }),
     delete: new fabric.Control({
       x: 0.5,
       y: -0.5,
@@ -86,6 +141,24 @@ export function createLayerControls(fabric: FabricModule, onDelete: DeleteLayer)
       actionName: "scale",
       actionHandler: fabric.controlsUtils.wrapWithFixedAnchor(fabric.controlsUtils.scalingEqually),
       render: renderScaleControl
-    })
+    }),
+    flip: new fabric.Control({
+      x: -0.5,
+      y: 0.5,
+      offsetX: -8,
+      offsetY: 8,
+      cursorStyle: "pointer",
+      sizeX: 44,
+      sizeY: 44,
+      touchSizeX: 64,
+      touchSizeY: 64,
+      mouseUpHandler: (_event, transform) => {
+        const layerId = (transform.target as FabricLayer).layerId;
+        if (!layerId) return false;
+        onFlip(layerId);
+        return true;
+      },
+      render: renderFlipControl,
+    }),
   };
 }
