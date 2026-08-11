@@ -506,7 +506,9 @@ button {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  transition: transform 120ms ease, box-shadow 120ms ease;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
 }
 .canvas-upload-button:active {
   box-shadow: 0 2px 5px rgba(132, 101, 118, 0.14);
@@ -644,7 +646,10 @@ button {
   font-size: 10px;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    border-color 120ms ease;
 }
 .asset-grid button:active {
   border-color: #e6bd72;
@@ -732,7 +737,10 @@ button {
   text-align: left;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    filter 160ms ease;
 }
 .export-png-button:hover:not(:disabled) {
   box-shadow: 0 7px 0 #e5b433;
@@ -775,7 +783,7 @@ button {
   display: flex;
   align-items: center;
   max-width: 1180px;
-  min-height: 104px;
+  min-height: 158px;
   margin: 18px auto 0;
   padding: 24px 148px 24px 16px;
   border-top: 1px solid rgba(104, 67, 80, 0.16);
@@ -796,6 +804,37 @@ button {
 .site-disclaimer-copy p {
   margin: 0;
   font-weight: 700;
+}
+.site-disclaimer-links {
+  position: absolute;
+  z-index: 2;
+  left: 16px;
+  bottom: 12px;
+  display: grid;
+  gap: 4px;
+  max-width: calc(100% - 164px);
+}
+.site-disclaimer-link {
+  display: inline-block;
+  max-width: 100%;
+  color: #3578c7;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  text-underline-offset: 3px;
+  transition:
+    color 160ms ease,
+    text-decoration-color 160ms ease;
+}
+.site-disclaimer-link:hover {
+  color: #195da8;
+  text-decoration: underline;
+}
+.site-disclaimer-link:focus-visible {
+  border-radius: 3px;
+  outline: 2px solid rgba(53, 120, 199, 0.48);
+  outline-offset: 3px;
 }
 .site-disclaimer-sticker {
   position: absolute;

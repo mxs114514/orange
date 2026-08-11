@@ -27,7 +27,7 @@ describe("保存作品面板样式", () => {
   });
 
   it("为贴图与导出操作提供统一的触摸按压反馈", () => {
-    expect(globalStyles).toMatch(/\.asset-grid button\s*\{[\s\S]*?transition:\s*transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease/);
+    expect(globalStyles).toMatch(/\.asset-grid button\s*\{[\s\S]*?transition:\s*[\s\S]*?transform 120ms ease,[\s\S]*?box-shadow 120ms ease,[\s\S]*?border-color 120ms ease/);
     expect(globalStyles).toMatch(/\.asset-grid button:active\s*\{[\s\S]*?transform:\s*translateY\(1px\) scale\(0\.97\)/);
     expect(globalStyles).toMatch(/\.export-png-button:active:not\(:disabled\)\s*\{[\s\S]*?transform:\s*translateY\(2px\)/);
     expect(globalStyles).toMatch(/\.export-actions \.export-png-button\s*\{[\s\S]*?touch-action:\s*manipulation/);

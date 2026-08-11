@@ -33,9 +33,8 @@ export function AssetLibrary() {
       <div className="panel-heading">
         <div>
           <span className="panel-step">02</span>
-          <h2>贴图素材</h2>
+          <h2>选择贴图</h2>
         </div>
-        <span className="panel-heading-note">可重复添加</span>
       </div>
       <label className="upload-button" aria-disabled={isCropping}>
         <Upload size={16} />
@@ -64,7 +63,11 @@ export function AssetLibrary() {
       </div>
       <div className="asset-grid">
         {activeCategory.assets.map((asset) => (
-          <button key={asset.id} disabled={isCropping} onClick={() => addSticker(asset.source, asset.name, "内置贴图", activeCategoryId)}>
+          <button
+            key={asset.id}
+            disabled={isCropping}
+            onClick={() => addSticker(asset.source, asset.name, "内置贴图", activeCategoryId)}
+          >
             <img src={asset.thumbnail} alt="" loading="lazy" decoding="async" />
             <span>{asset.name}</span>
           </button>

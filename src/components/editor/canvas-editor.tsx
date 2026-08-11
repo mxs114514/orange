@@ -136,7 +136,13 @@ export function CanvasEditor() {
         if (object.layerAssetKind === "upload") return;
         const layer = useEditorStore.getState().document.layers.find((item) => item.id === object.layerId);
         if (layer?.assetKind === "upload") {
-          object.set({ left: layer.x, top: layer.y, scaleX: layer.scaleX, scaleY: layer.scaleY, angle: layer.rotation });
+          object.set({
+            left: layer.x,
+            top: layer.y,
+            scaleX: layer.scaleX,
+            scaleY: layer.scaleY,
+            angle: layer.rotation,
+          });
           object.setCoords();
           return;
         }
@@ -271,7 +277,8 @@ export function CanvasEditor() {
   const startCrop = () => {
     const canvas = fabricCanvas.current;
     const fabric = fabricModule.current;
-    if (!canvas || !fabric || cropFrame.current || !editorDocument.layers.some((layer) => layer.assetKind === "upload")) return;
+    if (!canvas || !fabric || cropFrame.current || !editorDocument.layers.some((layer) => layer.assetKind === "upload"))
+      return;
     canvas.discardActiveObject();
     cropUniformScaling.current = canvas.uniformScaling;
     canvas.uniformScaling = false;
@@ -334,12 +341,14 @@ export function CanvasEditor() {
       <div className="canvas-panel-heading">
         <div>
           <span className="canvas-step">01</span>
-          <h2>背景图与画布</h2>
+          <h2>上传背景图</h2>
         </div>
-        <span>拖放或点击上传</span>
       </div>
       <div className="canvas-stage-shell">
-        <div ref={stageElement} className={`canvas-stage ${hasBaseImage ? `canvas-${editorDocument.previewBackground}` : "canvas-empty-state"}`}>
+        <div
+          ref={stageElement}
+          className={`canvas-stage ${hasBaseImage ? `canvas-${editorDocument.previewBackground}` : "canvas-empty-state"}`}
+        >
           <canvas ref={canvasElement} aria-label="图片贴图编辑画布" />
           {!hasBaseImage && (
             <Image
@@ -370,7 +379,9 @@ export function CanvasEditor() {
         >
           <ZoomOut size={17} />
         </button>
-        <output className="canvas-preview-zoom" aria-live="polite">{Math.round(previewZoom * 100)}%</output>
+        <output className="canvas-preview-zoom" aria-live="polite">
+          {Math.round(previewZoom * 100)}%
+        </output>
         <button
           type="button"
           aria-label="放大画布预览"
@@ -380,7 +391,27 @@ export function CanvasEditor() {
           <ZoomIn size={17} />
         </button>
         <div className="canvas-crop-actions">
-          {isCropping ? <><button type="button" onClick={removeCropFrame}><X size={15} />取消</button><button type="button" onClick={confirmCrop}><Check size={15} />确认裁剪</button></> : <button type="button" onClick={startCrop} disabled={!editorDocument.layers.some((layer) => layer.assetKind === "upload")}><Scissors size={15} />裁剪</button>}
+          {isCropping ? (
+            <>
+              <button type="button" onClick={removeCropFrame}>
+                <X size={15} />
+                取消
+              </button>
+              <button type="button" onClick={confirmCrop}>
+                <Check size={15} />
+                确认裁剪
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={startCrop}
+              disabled={!editorDocument.layers.some((layer) => layer.assetKind === "upload")}
+            >
+              <Scissors size={15} />
+              裁剪
+            </button>
+          )}
         </div>
       </div>
     </>

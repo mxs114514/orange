@@ -26,10 +26,12 @@ export function EditorShell() {
         <div className="brand-mark" aria-hidden="false" role="img" aria-label="橙子标志">
           <img src="/icons/orange.svg" alt="橙子" />
         </div>
-        <span className="brand-name">酸橙像素小工具</span>
+        <span className="brand-name">直到照片变成酸橙味</span>
       </header>
       <section className="editor-intro" aria-labelledby="editor-title">
-        <h1 id="editor-title">美化照片，留下属于你的<span>酸橙味</span>记忆</h1>
+        <h1 id="editor-title">
+          美化图片，留下属于你的<span>酸橙味</span>记忆
+        </h1>
         <Image
           className="editor-intro-sticker"
           src="/assets/angelina/thumbs/airplane.webp"
@@ -51,8 +53,28 @@ export function EditorShell() {
       </div>
       <footer className="site-disclaimer">
         <div className="site-disclaimer-copy">
-          <p>本网站是由《明日方舟》游戏爱好者制作。网站所涉及的公司名称、商标、产品等均为其各自所有者的资产，仅供识别。</p>
+          <p>
+            本网站是由《明日方舟》游戏爱好者制作。网站所涉及的公司名称、商标、产品等均为其各自所有者的资产，仅供识别。
+          </p>
           <p>网站内使用的图片版权属于上海鹰角网络科技有限公司及其关联公司。</p>
+        </div>
+        <div className="site-disclaimer-links">
+          <a
+            className="site-disclaimer-link"
+            href="https://space.bilibili.com/454367924"
+            target="_blank"
+            rel="noreferrer"
+          >
+            → bilibili
+          </a>
+          <a
+            className="site-disclaimer-link"
+            href="https://space.bilibili.com/454367924"
+            target="_blank"
+            rel="noreferrer"
+          >
+            → github
+          </a>
         </div>
         <Image
           className="site-disclaimer-sticker"

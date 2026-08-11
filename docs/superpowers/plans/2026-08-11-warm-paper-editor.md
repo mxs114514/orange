@@ -23,6 +23,7 @@
 ### Task 1：页面语义与视觉契约
 
 **Files:**
+
 - Modify: `src/components/editor/__tests__/editor-shell-header.test.ts`
 - Modify: `src/app/__tests__/export-panel-styles.test.ts`
 
@@ -44,6 +45,7 @@ git commit -m "test: define warm paper editor layout"
 ### Task 2：实现暖纸双栏工作台
 
 **Files:**
+
 - Modify: `src/components/editor/editor-shell.tsx`
 - Modify: `src/components/editor/canvas-editor.tsx`
 - Modify: `src/components/editor/asset-library.tsx`
@@ -52,7 +54,7 @@ git commit -m "test: define warm paper editor layout"
 
 - [ ] **Step 1：补充最小页面语义**
 
-在外壳中加入品牌副标题和浏览器本地处理提示；在 `CanvasEditor` 中加入 `01` 背景图与画布标题及上传说明，在素材区加入 `02` 文案；不改变事件处理、状态读取或组件层级的功能归属。
+在外壳中加入品牌副标题和浏览器本地处理提示；在 `CanvasEditor` 中加入 `01` 上传背景图标题及上传说明，在素材区加入 `02` 文案；不改变事件处理、状态读取或组件层级的功能归属。
 
 - [ ] **Step 2：替换全局视觉令牌与桌面布局**
 
@@ -80,6 +82,7 @@ git commit -m "feat: add warm paper editor workspace"
 ### Task 3：验证与视觉检查
 
 **Files:**
+
 - Verify: `src/app/globals.css`
 - Verify: `src/components/editor/editor-shell.tsx`
 

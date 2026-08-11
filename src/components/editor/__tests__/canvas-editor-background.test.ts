@@ -54,14 +54,14 @@ describe("编辑画布背景", () => {
   });
 
   it("将上传入口置于滚动画布之外并固定在右上角", () => {
-    expect(canvasEditor).toMatch(/<div className="canvas-stage-shell">[\s\S]*?<div ref=\{stageElement\}[\s\S]*?<\/div>\s*<label className="canvas-upload-button">/);
+    expect(canvasEditor).toMatch(/<div className="canvas-stage-shell">[\s\S]*?<div\s+ref=\{stageElement\}[\s\S]*?<\/div>\s*<label className="canvas-upload-button">/);
     expect(globalStyles).toMatch(/\.canvas-stage-shell\s*\{[\s\S]*?position:\s*relative/);
     expect(globalStyles).toMatch(/\.canvas-stage\s*\{[\s\S]*?overflow:\s*auto/);
     expect(globalStyles).toMatch(/\.canvas-upload-button\s*\{[\s\S]*?top:\s*32px[\s\S]*?right:\s*32px/);
   });
 
   it("为画布上传入口提供触摸按压反馈", () => {
-    expect(globalStyles).toMatch(/\.canvas-upload-button\s*\{[\s\S]*?transition:\s*transform 120ms ease, box-shadow 120ms ease/);
+    expect(globalStyles).toMatch(/\.canvas-upload-button\s*\{[\s\S]*?transition:\s*[\s\S]*?transform 120ms ease,[\s\S]*?box-shadow 120ms ease/);
     expect(globalStyles).toMatch(/\.canvas-upload-button:active\s*\{[\s\S]*?transform:\s*translateY\(2px\)/);
     expect(globalStyles).toMatch(/\.canvas-upload-button\s*\{[\s\S]*?touch-action:\s*manipulation/);
   });
