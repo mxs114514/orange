@@ -10,7 +10,8 @@ const globalStyles = readFileSync(resolve(process.cwd(), "src/app/globals.css"),
 describe("版权说明", () => {
   it("显示在工作台下方的独立页脚，而不占用导出面板", () => {
     expect(editorShell).toContain('<footer className="site-disclaimer">');
-    expect(editorShell).toContain("本网站由《明日方舟》游戏爱好者制作。网站内所使用的贴图素材版权归属于上海鹰角网络科技有限公司及其关联公司。");
+    expect(editorShell).toContain("本网站是由《明日方舟》游戏爱好者制作。网站所涉及的公司名称、商标、产品等均为其各自所有者的资产，仅供识别。");
+    expect(editorShell).toContain("网站内使用的图片版权属于上海鹰角网络科技有限公司及其关联公司。");
     expect(exportPanel).not.toContain('className="copyright-notice"');
   });
 
@@ -39,5 +40,11 @@ describe("版权说明", () => {
     expect(editorShell).toContain('src="/assets/angelina/thumbs/delivery.webp"');
     expect(globalStyles).toMatch(/\.editor-intro-sticker\s*\{[\s\S]*?position:\s*absolute[\s\S]*?height:\s*calc\(100% - 8px\)/);
     expect(globalStyles).toMatch(/\.site-disclaimer-sticker\s*\{[\s\S]*?position:\s*absolute[\s\S]*?height:\s*calc\(100% - 16px\)/);
+  });
+
+  it("将两段版权文字在页脚中垂直居中", () => {
+    expect(editorShell).toContain('className="site-disclaimer-copy"');
+    expect(globalStyles).toMatch(/\.site-disclaimer\s*\{[\s\S]*?display:\s*flex[\s\S]*?align-items:\s*center/);
+    expect(globalStyles).toMatch(/\.site-disclaimer-copy\s*\{[\s\S]*?width:\s*100%/);
   });
 });

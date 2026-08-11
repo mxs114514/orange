@@ -50,7 +50,10 @@ export function EditorShell() {
         </aside>
       </div>
       <footer className="site-disclaimer">
-        <p>本网站由《明日方舟》游戏爱好者制作。网站内所使用的贴图素材版权归属于上海鹰角网络科技有限公司及其关联公司。</p>
+        <div className="site-disclaimer-copy">
+          <p>本网站是由《明日方舟》游戏爱好者制作。网站所涉及的公司名称、商标、产品等均为其各自所有者的资产，仅供识别。</p>
+          <p>网站内使用的图片版权属于上海鹰角网络科技有限公司及其关联公司。</p>
+        </div>
         <Image
           className="site-disclaimer-sticker"
           src="/assets/angelina/thumbs/delivery.webp"

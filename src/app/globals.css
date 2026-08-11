@@ -772,6 +772,8 @@ button {
 }
 .site-disclaimer {
   position: relative;
+  display: flex;
+  align-items: center;
   max-width: 1180px;
   min-height: 104px;
   margin: 18px auto 0;
@@ -784,10 +786,16 @@ button {
   text-align: center;
   overflow: hidden;
 }
-.site-disclaimer p {
+.site-disclaimer-copy {
   position: relative;
   z-index: 1;
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+.site-disclaimer-copy p {
   margin: 0;
+  font-weight: 700;
 }
 .site-disclaimer-sticker {
   position: absolute;
