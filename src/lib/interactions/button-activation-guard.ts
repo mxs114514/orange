@@ -1,4 +1,4 @@
-export const BUTTON_DEBOUNCE_MS = 1_000;
+export const BUTTON_DEBOUNCE_MS = 500;
 
 // 以按钮实例为粒度拦截重复触发，避免贴图、导出等操作被快速连续执行。
 export class ButtonActivationGuard {

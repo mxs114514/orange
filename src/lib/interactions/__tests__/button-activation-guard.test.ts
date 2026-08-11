@@ -2,7 +2,11 @@ import { ButtonActivationGuard, BUTTON_DEBOUNCE_MS } from "@/lib/interactions/bu
 import { describe, expect, it } from "vitest";
 
 describe("按钮防重复触发", () => {
-  it("拦截同一按钮一秒内的重复点击，但不影响其他按钮", () => {
+  it("将防重复触发窗口设为半秒", () => {
+    expect(BUTTON_DEBOUNCE_MS).toBe(500);
+  });
+
+  it("拦截同一按钮半秒内的重复点击，但不影响其他按钮", () => {
     const guard = new ButtonActivationGuard();
     const stickerButton = {};
     const exportButton = {};
