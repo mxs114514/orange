@@ -77,45 +77,10 @@ button {
   font-size: 14px;
   font-weight: 900;
 }
-.topbar-trust {
-  margin-left: auto;
-  padding: 7px 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: rgba(255, 253, 249, 0.84);
-  color: #5d5965;
-  font-size: 11px;
-  font-weight: 700;
-}
-.topbar-trust::before {
-  content: "●";
-  margin-right: 6px;
-  color: #66ad77;
-  font-size: 9px;
-}
 .editor-intro {
   max-width: 1180px;
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 24px;
   margin: 0 auto;
   padding: 28px 2px 20px;
-}
-.editor-intro > p {
-  max-width: 276px;
-  margin: 0 0 4px;
-  color: #716c78;
-  font-size: 12px;
-  line-height: 1.7;
-}
-.eyebrow {
-  margin: 0;
-  color: #f06f61;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
 }
 .editor-intro h1,
 .canvas-panel-heading h2,
@@ -135,7 +100,10 @@ button {
   line-height: 1.08;
 }
 .editor-intro h1 span {
-  color: var(--purple);
+  background: linear-gradient(180deg, #ffe071, #ffb52e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 .workspace {
   max-width: 1180px;
@@ -306,6 +274,14 @@ button {
 }
 .canvas-dark {
   background: #172129;
+}
+.canvas-empty-state {
+  border-color: transparent;
+  background: transparent;
+}
+.canvas-empty-state .canvas-container {
+  visibility: hidden;
+  pointer-events: none;
 }
 .canvas-empty-illustration {
   position: absolute;
@@ -712,11 +688,11 @@ button {
 .site-disclaimer {
   max-width: 1180px;
   margin: 18px auto 0;
-  padding: 12px 16px 0;
+  padding: 24px 16px;
   border-top: 1px solid rgba(104, 67, 80, 0.16);
   color: #988f96;
   font-family: Arial, "Microsoft YaHei", sans-serif;
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.5;
   text-align: center;
 }
@@ -745,11 +721,7 @@ button {
     padding: 0 12px 16px;
   }
   .editor-intro {
-    display: block;
     padding: 22px 2px 16px;
-  }
-  .editor-intro > p {
-    margin-top: 12px;
   }
   .workspace {
     grid-template-columns: minmax(0, 1fr);

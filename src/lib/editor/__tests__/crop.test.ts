@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyCanvasCrop } from "../crop";
+import { applyCanvasCrop, constrainCropFrame } from "../crop";
 import type { EditorDocument } from "@/types/editor";
 
 describe("非破坏式画布裁剪", () => {
@@ -59,5 +59,18 @@ describe("非破坏式画布裁剪", () => {
 
     expect(() => applyCanvasCrop(document, { left: -1, top: 0, width: 200, height: 200 })).toThrow();
     expect(() => applyCanvasCrop(document, { left: 0, top: 0, width: 63, height: 200 })).toThrow();
+  });
+
+  it("将自由移动或缩放后的裁剪框限制在图片范围内", () => {
+    const document = { width: 1600, height: 1000, previewBackground: "transparent", layers: [] } satisfies EditorDocument;
+
+    expect(constrainCropFrame(document, { left: -40, top: 920, width: 300, height: 200 })).toEqual({ left: 0, top: 800, width: 300, height: 200 });
+    expect(constrainCropFrame(document, { left: 1500, top: 900, width: 600, height: 300 })).toEqual({ left: 1000, top: 700, width: 600, height: 300 });
+  });
+
+  it("在边缘缩放时保留最小裁剪尺寸", () => {
+    const document = { width: 1600, height: 1000, previewBackground: "transparent", layers: [] } satisfies EditorDocument;
+
+    expect(constrainCropFrame(document, { left: 1590, top: 990, width: 10, height: 10 })).toEqual({ left: 1536, top: 936, width: 64, height: 64 });
   });
 });

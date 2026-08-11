@@ -14,10 +14,12 @@ describe("版权说明", () => {
   });
 
   it("提供暖纸张工作台的品牌引言、本地处理提示和画布步骤", () => {
-    expect(editorShell).toContain('className="editor-intro"');
-    expect(editorShell).toContain('className="topbar-trust"');
-    expect(editorShell).toContain("图片只在本地浏览器中处理");
-    expect(editorShell).toContain("酸橙味");
+    expect(editorShell).not.toContain('className="topbar-trust"');
+    expect(editorShell).not.toContain('className="eyebrow"');
+    expect(editorShell).not.toContain("图片只在本地浏览器中处理");
+    expect(editorShell).not.toContain("上传背景图，再叠上角色、标题和自定义贴图；所有调整都发生在你的浏览器中。");
+    expect(editorShell).toContain("美化照片，留下属于你的");
+    expect(editorShell).toContain('<span>酸橙味</span>记忆');
     expect(canvasEditor).toContain('className="canvas-step"');
     expect(canvasEditor).toContain("01");
     expect(canvasEditor).toContain("背景图与画布");
