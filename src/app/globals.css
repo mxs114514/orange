@@ -78,9 +78,12 @@ button {
   font-weight: 900;
 }
 .editor-intro {
+  position: relative;
   max-width: 1180px;
+  min-height: 172px;
   margin: 0 auto;
-  padding: 28px 2px 20px;
+  padding: 28px 210px 20px 2px;
+  overflow: hidden;
 }
 .editor-intro h1,
 .canvas-panel-heading h2,
@@ -90,6 +93,8 @@ button {
   letter-spacing: -0.03em;
 }
 .editor-intro h1 {
+  position: relative;
+  z-index: 1;
   max-width: 690px;
   margin: 0;
   color: var(--ink);
@@ -98,6 +103,16 @@ button {
   font-weight: 400;
   letter-spacing: -0.07em;
   line-height: 1.08;
+}
+.editor-intro-sticker {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: auto;
+  max-width: 198px;
+  height: calc(100% - 8px);
+  object-fit: contain;
+  pointer-events: none;
 }
 .editor-intro h1 span {
   background: linear-gradient(180deg, #ffe071, #ffb52e);
@@ -756,18 +771,33 @@ button {
   font-weight: 700;
 }
 .site-disclaimer {
+  position: relative;
   max-width: 1180px;
+  min-height: 104px;
   margin: 18px auto 0;
-  padding: 24px 16px;
+  padding: 24px 148px 24px 16px;
   border-top: 1px solid rgba(104, 67, 80, 0.16);
   color: #988f96;
   font-family: Arial, "Microsoft YaHei", sans-serif;
   font-size: 12px;
   line-height: 1.5;
   text-align: center;
+  overflow: hidden;
 }
 .site-disclaimer p {
+  position: relative;
+  z-index: 1;
   margin: 0;
+}
+.site-disclaimer-sticker {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  width: auto;
+  max-width: 132px;
+  height: calc(100% - 16px);
+  object-fit: contain;
+  pointer-events: none;
 }
 @media (min-width: 821px) {
   .workspace {
@@ -791,7 +821,8 @@ button {
     padding: 0 12px 16px;
   }
   .editor-intro {
-    padding: 22px 2px 16px;
+    min-height: 150px;
+    padding: 22px 150px 16px 2px;
   }
   .workspace {
     grid-template-columns: minmax(0, 1fr);
@@ -813,6 +844,18 @@ button {
   }
   .canvas-column {
     min-height: 480px;
+  }
+  .site-disclaimer {
+    min-height: 92px;
+    padding-right: 112px;
+    text-align: left;
+  }
+  .editor-intro-sticker {
+    max-width: 138px;
+  }
+  .site-disclaimer-sticker {
+    right: 8px;
+    max-width: 98px;
   }
 }
 @media (max-width: 720px) {

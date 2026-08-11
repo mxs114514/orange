@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import type { MouseEvent } from "react";
+import Image from "next/image";
 import { ButtonActivationGuard } from "@/lib/interactions/button-activation-guard";
 import { CanvasEditor } from "./canvas-editor";
 import { AssetLibrary } from "./asset-library";
@@ -29,6 +30,15 @@ export function EditorShell() {
       </header>
       <section className="editor-intro" aria-labelledby="editor-title">
         <h1 id="editor-title">美化照片，留下属于你的<span>酸橙味</span>记忆</h1>
+        <Image
+          className="editor-intro-sticker"
+          src="/assets/angelina/thumbs/airplane.webp"
+          alt=""
+          aria-hidden="true"
+          width={240}
+          height={240}
+          priority
+        />
       </section>
       <div className="workspace">
         <section className="canvas-column">
@@ -41,6 +51,14 @@ export function EditorShell() {
       </div>
       <footer className="site-disclaimer">
         <p>本网站由《明日方舟》游戏爱好者制作。网站内所使用的贴图素材版权归属于上海鹰角网络科技有限公司及其关联公司。</p>
+        <Image
+          className="site-disclaimer-sticker"
+          src="/assets/angelina/thumbs/delivery.webp"
+          alt=""
+          aria-hidden="true"
+          width={180}
+          height={180}
+        />
       </footer>
     </main>
   );

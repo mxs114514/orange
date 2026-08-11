@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 const editorShell = readFileSync(resolve(process.cwd(), "src/components/editor/editor-shell.tsx"), "utf8");
 const exportPanel = readFileSync(resolve(process.cwd(), "src/components/editor/export-panel.tsx"), "utf8");
 const canvasEditor = readFileSync(resolve(process.cwd(), "src/components/editor/canvas-editor.tsx"), "utf8");
+const globalStyles = readFileSync(resolve(process.cwd(), "src/app/globals.css"), "utf8");
 
 describe("版权说明", () => {
   it("显示在工作台下方的独立页脚，而不占用导出面板", () => {
@@ -29,5 +30,14 @@ describe("版权说明", () => {
     expect(editorShell).toContain('import { ButtonActivationGuard } from "@/lib/interactions/button-activation-guard";');
     expect(editorShell).toContain('onClickCapture={guardButtonActivation}');
     expect(editorShell).toContain("buttonActivationGuard.current.allows(button, Date.now())");
+  });
+
+  it("在标题区与版权区右侧放置大尺寸贴图", () => {
+    expect(editorShell).toContain('className="editor-intro-sticker"');
+    expect(editorShell).toContain('src="/assets/angelina/thumbs/airplane.webp"');
+    expect(editorShell).toContain('className="site-disclaimer-sticker"');
+    expect(editorShell).toContain('src="/assets/angelina/thumbs/delivery.webp"');
+    expect(globalStyles).toMatch(/\.editor-intro-sticker\s*\{[\s\S]*?position:\s*absolute[\s\S]*?height:\s*calc\(100% - 8px\)/);
+    expect(globalStyles).toMatch(/\.site-disclaimer-sticker\s*\{[\s\S]*?position:\s*absolute[\s\S]*?height:\s*calc\(100% - 16px\)/);
   });
 });
