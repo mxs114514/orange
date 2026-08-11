@@ -26,6 +26,13 @@ describe("保存作品面板样式", () => {
     expect(globalStyles).toMatch(/\.export-png-button-copy small\s*\{[\s\S]*?font-size:\s*10px/);
   });
 
+  it("为贴图与导出操作提供统一的触摸按压反馈", () => {
+    expect(globalStyles).toMatch(/\.asset-grid button\s*\{[\s\S]*?transition:\s*transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease/);
+    expect(globalStyles).toMatch(/\.asset-grid button:active\s*\{[\s\S]*?transform:\s*translateY\(1px\) scale\(0\.97\)/);
+    expect(globalStyles).toMatch(/\.export-png-button:active:not\(:disabled\)\s*\{[\s\S]*?transform:\s*translateY\(2px\)/);
+    expect(globalStyles).toMatch(/\.export-actions \.export-png-button\s*\{[\s\S]*?touch-action:\s*manipulation/);
+  });
+
   it("将桌面端右栏合并为连续工作面板，并在窄屏回退为单列", () => {
     expect(globalStyles).toMatch(/\.workspace\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\) 312px/);
     expect(globalStyles).toMatch(/\.right-column\s*\{[\s\S]*?border-radius:\s*18px/);

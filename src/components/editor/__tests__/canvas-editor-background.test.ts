@@ -60,6 +60,12 @@ describe("编辑画布背景", () => {
     expect(globalStyles).toMatch(/\.canvas-upload-button\s*\{[\s\S]*?top:\s*32px[\s\S]*?right:\s*32px/);
   });
 
+  it("为画布上传入口提供触摸按压反馈", () => {
+    expect(globalStyles).toMatch(/\.canvas-upload-button\s*\{[\s\S]*?transition:\s*transform 120ms ease, box-shadow 120ms ease/);
+    expect(globalStyles).toMatch(/\.canvas-upload-button:active\s*\{[\s\S]*?transform:\s*translateY\(2px\)/);
+    expect(globalStyles).toMatch(/\.canvas-upload-button\s*\{[\s\S]*?touch-action:\s*manipulation/);
+  });
+
   it("使用高可见度的自由比例裁剪框，并在移动缩放时限制到图片内", () => {
     expect(canvasEditor).toContain('import { constrainCropFrame } from "@/lib/editor/crop";');
     expect(canvasEditor).toContain('canvas.on("object:moving", constrainCropFrameToCanvas);');
