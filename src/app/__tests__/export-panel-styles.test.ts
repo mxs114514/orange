@@ -30,6 +30,12 @@ describe("保存作品面板样式", () => {
     expect(globalStyles).toMatch(/@media \(max-width: 820px\)\s*\{[\s\S]*?\.asset-grid\s*\{[\s\S]*?max-height:\s*440px/);
   });
 
+  it("在桌面端约束工作台高度，使过多素材只在网格内滚动", () => {
+    expect(globalStyles).toMatch(/@media \(min-width: 821px\)\s*\{[\s\S]*?--workspace-height:\s*clamp\(656px, calc\(100svh - 178px\), 720px\)/);
+    expect(globalStyles).toMatch(/\.canvas-column,\s*\.right-column\s*\{[\s\S]*?height:\s*var\(--workspace-height\)/);
+    expect(globalStyles).toMatch(/\.right-column\s*\{[\s\S]*?grid-template-rows:\s*minmax\(0, 1fr\) auto/);
+  });
+
   it("为贴图网格的每一行分配稳定高度，避免卡片溢出到下一行", () => {
     expect(globalStyles).toMatch(/\.asset-grid\s*\{[\s\S]*?grid-auto-rows:\s*104px/);
     expect(globalStyles).toMatch(/\.asset-grid button\s*\{[\s\S]*?height:\s*100%/);

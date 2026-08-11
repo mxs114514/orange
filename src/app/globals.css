@@ -717,6 +717,23 @@ button {
   line-height: 1.5;
   text-align: center;
 }
+@media (min-width: 821px) {
+  .workspace {
+    --workspace-height: clamp(656px, calc(100svh - 178px), 720px);
+    align-items: start;
+  }
+  .canvas-column,
+  .right-column {
+    height: var(--workspace-height);
+  }
+  .right-column {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .assets,
+  .asset-grid {
+    min-height: 0;
+  }
+}
 @media (max-width: 820px) {
   .editor-layout {
     padding: 0 12px 16px;
