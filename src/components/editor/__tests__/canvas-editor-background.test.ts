@@ -93,7 +93,7 @@ describe("编辑画布背景", () => {
   it("将标题中的酸橙味改为橙黄渐变，并提升独立页脚的可读性", () => {
     expect(globalStyles).toMatch(/\.editor-intro h1 span\s*\{[\s\S]*?linear-gradient\(180deg, #ffe071, #ffb52e\)/);
     expect(globalStyles).not.toMatch(/\.editor-intro h1 span\s*\{[^}]*var\(--purple\)/);
-    expect(globalStyles).toMatch(/\.site-disclaimer\s*\{[\s\S]*?padding:\s*24px 16px/);
+    expect(globalStyles).toMatch(/\.site-disclaimer\s*\{[\s\S]*?padding:\s*24px 148px 24px 16px/);
     expect(globalStyles).toMatch(/\.site-disclaimer\s*\{[\s\S]*?font-size:\s*12px/);
   });
 });

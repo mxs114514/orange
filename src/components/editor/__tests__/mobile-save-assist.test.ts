@@ -21,6 +21,6 @@ describe("移动端图片保存引导", () => {
     expect(dialog).not.toContain("URL.createObjectURL");
     expect(dialog).toContain('src={image.dataUrl}');
     expect(dialog).toContain("downloadPngBlob(image.blob, filename)");
-    expect(dialog).toContain("可长按图片保存");
+    expect(dialog).toContain("请依次尝试长按图片保存,分享,下载,如都不行只能用电脑操作喵。");
   });
 });
