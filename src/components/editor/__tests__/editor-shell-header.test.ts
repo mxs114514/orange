@@ -24,4 +24,10 @@ describe("版权说明", () => {
     expect(canvasEditor).toContain("01");
     expect(canvasEditor).toContain("背景图与画布");
   });
+
+  it("在编辑器根节点统一拦截一秒内的重复按钮触发", () => {
+    expect(editorShell).toContain('import { ButtonActivationGuard } from "@/lib/interactions/button-activation-guard";');
+    expect(editorShell).toContain('onClickCapture={guardButtonActivation}');
+    expect(editorShell).toContain("buttonActivationGuard.current.allows(button, Date.now())");
+  });
 });

@@ -1,13 +1,26 @@
 "use client";
 
+import { useRef } from "react";
+import type { MouseEvent } from "react";
+import { ButtonActivationGuard } from "@/lib/interactions/button-activation-guard";
 import { CanvasEditor } from "./canvas-editor";
 import { AssetLibrary } from "./asset-library";
 import { ExportPanel } from "./export-panel";
 
 // 编辑器外壳只组织面板布局，具体状态和绘制逻辑分别留在子组件与领域模块中。
 export function EditorShell() {
+  const buttonActivationGuard = useRef(new ButtonActivationGuard());
+  const guardButtonActivation = (event: MouseEvent<HTMLElement>) => {
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest("button");
+    if (!button || button.disabled) return;
+    if (buttonActivationGuard.current.allows(button, Date.now())) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+
   return (
-    <main className="editor-layout">
+    <main className="editor-layout" onClickCapture={guardButtonActivation}>
       <header className="topbar">
         <div className="brand-mark" aria-hidden="false" role="img" aria-label="橙子标志">
           <img src="/icons/orange.svg" alt="橙子" />
