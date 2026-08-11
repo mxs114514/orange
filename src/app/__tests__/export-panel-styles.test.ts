@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const globalStyles = readFileSync(resolve(process.cwd(), "src/app/globals.css"), "utf8");
+const exportPanel = readFileSync(resolve(process.cwd(), "src/components/editor/export-panel.tsx"), "utf8");
 
 describe("保存作品面板样式", () => {
   it("使用暖纸方格背景、深墨文字和淡紫品牌强调", () => {
@@ -15,6 +16,14 @@ describe("保存作品面板样式", () => {
   it("让导出 PNG 按钮保留唯一的暖黄色主操作层级", () => {
     expect(globalStyles).toMatch(/\.export-actions \.primary-button\s*\{[\s\S]*?background:\s*linear-gradient\(180deg, #ffe071, #ffcc49\)/);
     expect(globalStyles).toMatch(/\.export-actions \.primary-button\s*\{[\s\S]*?box-shadow:\s*0 5px 0 #e5b433/);
+  });
+
+  it("将导出操作改为带尺寸说明的独立主按钮", () => {
+    expect(exportPanel).toContain('className="primary-button export-png-button"');
+    expect(exportPanel).toContain('className="export-png-button-copy"');
+    expect(exportPanel).toContain("原始尺寸 PNG");
+    expect(globalStyles).toMatch(/\.export-png-button\s*\{[\s\S]*?display:\s*grid/);
+    expect(globalStyles).toMatch(/\.export-png-button-copy small\s*\{[\s\S]*?font-size:\s*10px/);
   });
 
   it("将桌面端右栏合并为连续工作面板，并在窄屏回退为单列", () => {

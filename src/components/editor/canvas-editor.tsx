@@ -338,17 +338,19 @@ export function CanvasEditor() {
         </div>
         <span>拖放或点击上传</span>
       </div>
-      <div ref={stageElement} className={`canvas-stage ${hasBaseImage ? `canvas-${editorDocument.previewBackground}` : "canvas-empty-state"}`}>
-        <canvas ref={canvasElement} aria-label="图片贴图编辑画布" />
-        {!hasBaseImage && (
-          <Image
-            className="canvas-empty-illustration"
-            src="/assets/empty-canvas-illustration.webp"
-            alt="暂无待处理图片，请先上传一张吧"
-            width={1024}
-            height={1024}
-          />
-        )}
+      <div className="canvas-stage-shell">
+        <div ref={stageElement} className={`canvas-stage ${hasBaseImage ? `canvas-${editorDocument.previewBackground}` : "canvas-empty-state"}`}>
+          <canvas ref={canvasElement} aria-label="图片贴图编辑画布" />
+          {!hasBaseImage && (
+            <Image
+              className="canvas-empty-illustration"
+              src="/assets/empty-canvas-illustration.webp"
+              alt="暂无待处理图片，请先上传一张吧"
+              width={1024}
+              height={1024}
+            />
+          )}
+        </div>
         <label className="canvas-upload-button">
           <ImagePlus size={16} />
           上传/替换背景图

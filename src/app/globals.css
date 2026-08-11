@@ -252,6 +252,12 @@ button {
   padding: 0 17px;
   border-bottom: 1px solid var(--line);
 }
+.canvas-stage-shell {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
 .canvas-stage {
   --canvas-preview-max-height: 640px;
   position: relative;
@@ -467,8 +473,8 @@ button {
 }
 .canvas-upload-button {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  top: 32px;
+  right: 32px;
   z-index: 2;
   display: inline-flex;
   align-items: center;
@@ -684,6 +690,53 @@ button {
   box-shadow: 0 5px 0 #e5b433;
   font-size: 14px;
   font-weight: 800;
+}
+.export-actions .export-png-button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 58px;
+  padding: 8px 13px;
+  text-align: left;
+  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+.export-png-button:hover:not(:disabled) {
+  box-shadow: 0 7px 0 #e5b433;
+  filter: saturate(1.06);
+  transform: translateY(-2px);
+}
+.export-png-button:active:not(:disabled) {
+  box-shadow: 0 3px 0 #e5b433;
+  transform: translateY(2px);
+}
+.export-png-button:disabled {
+  cursor: wait;
+  opacity: 0.64;
+}
+.export-png-button-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid rgba(123, 76, 34, 0.18);
+  border-radius: 10px;
+  color: #5e3e27;
+  background: rgba(255, 255, 255, 0.34);
+}
+.export-png-button-copy {
+  display: grid;
+  gap: 2px;
+}
+.export-png-button-copy strong {
+  font-size: 14px;
+  line-height: 1.1;
+}
+.export-png-button-copy small {
+  color: rgba(59, 51, 64, 0.72);
+  font-size: 10px;
+  font-weight: 700;
 }
 .site-disclaimer {
   max-width: 1180px;

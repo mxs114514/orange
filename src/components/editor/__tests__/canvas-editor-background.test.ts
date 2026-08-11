@@ -53,6 +53,13 @@ describe("编辑画布背景", () => {
     expect(globalStyles).toMatch(/\.canvas-upload-button\s*\{[\s\S]*?font-size:\s*14px/);
   });
 
+  it("将上传入口置于滚动画布之外并固定在右上角", () => {
+    expect(canvasEditor).toMatch(/<div className="canvas-stage-shell">[\s\S]*?<div ref=\{stageElement\}[\s\S]*?<\/div>\s*<label className="canvas-upload-button">/);
+    expect(globalStyles).toMatch(/\.canvas-stage-shell\s*\{[\s\S]*?position:\s*relative/);
+    expect(globalStyles).toMatch(/\.canvas-stage\s*\{[\s\S]*?overflow:\s*auto/);
+    expect(globalStyles).toMatch(/\.canvas-upload-button\s*\{[\s\S]*?top:\s*32px[\s\S]*?right:\s*32px/);
+  });
+
   it("使用高可见度的自由比例裁剪框，并在移动缩放时限制到图片内", () => {
     expect(canvasEditor).toContain('import { constrainCropFrame } from "@/lib/editor/crop";');
     expect(canvasEditor).toContain('canvas.on("object:moving", constrainCropFrameToCanvas);');
