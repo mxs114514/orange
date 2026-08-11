@@ -69,7 +69,7 @@ export function EditorShell() {
           </a>
           <a
             className="site-disclaimer-link"
-            href="https://space.bilibili.com/454367924"
+            href="https://github.com/mxs114514/orange"
             target="_blank"
             rel="noreferrer"
           >
