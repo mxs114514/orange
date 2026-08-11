@@ -709,13 +709,19 @@ button {
   font-size: 14px;
   font-weight: 800;
 }
-.copyright-notice {
-  margin: 11px 0 0;
+.site-disclaimer {
+  max-width: 1180px;
+  margin: 18px auto 0;
+  padding: 12px 16px 0;
+  border-top: 1px solid rgba(104, 67, 80, 0.16);
   color: #988f96;
   font-family: Arial, "Microsoft YaHei", sans-serif;
   font-size: 9px;
   line-height: 1.5;
   text-align: center;
+}
+.site-disclaimer p {
+  margin: 0;
 }
 @media (min-width: 821px) {
   .workspace {

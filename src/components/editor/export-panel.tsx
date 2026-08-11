@@ -86,9 +86,6 @@ export function ExportPanel() {
       </div>
       <ImageDialog open={isExporting} onClose={() => setIsExporting(false)} />
       <SaveImageDialog image={saveImage} filename={exportFilename} onClose={() => setSaveImage(null)} />
-      <p className="copyright-notice">
-        本网站由《明日方舟》游戏爱好者制作。网站内所使用的贴图素材版权归属于上海鹰角网络科技有限公司及其关联公司。
-      </p>
     </section>
   );
 }
