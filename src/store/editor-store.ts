@@ -2,13 +2,12 @@
 
 import { create } from "zustand";
 import type { EditorDocument, EditorLayer, ImageLayer } from "@/types/editor";
-import { createInitialDocument, duplicateLayer } from "./editor-document";
+import { createInitialDocument } from "./editor-document";
 import { applyCanvasCrop, type CropFrame } from "@/lib/editor/crop";
 
 type EditorSnapshot = {
   document: EditorDocument;
   previewZoom: number;
-  isCropping: boolean;
 };
 
 // 领域文档、当前选择和撤销栈共用一个状态源，避免画布与面板出现不同步。
@@ -16,6 +15,7 @@ type EditorState = {
   document: EditorDocument;
   selectedLayerId: string | null;
   previewZoom: number;
+  isCropping: boolean;
   undoStack: EditorSnapshot[];
   redoStack: EditorSnapshot[];
   setDocument: (document: EditorDocument, history?: boolean) => void;
@@ -27,7 +27,6 @@ type EditorState = {
   setCropping: (isCropping: boolean) => void;
   removeLayer: (id: string) => void;
   selectLayer: (id: string | null) => void;
-  duplicateSelectedLayer: () => void;
   undo: () => void;
   redo: () => void;
 };
@@ -114,15 +113,6 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     set({ selectedLayerId: layers[index]?.id ?? layers[index - 1]?.id ?? null });
   },
   selectLayer: (selectedLayerId) => set({ selectedLayerId }),
-  duplicateSelectedLayer: () => {
-    const state = get();
-    if (!state.selectedLayerId) return;
-    const document = duplicateLayer(state.document, state.selectedLayerId);
-    if (document !== state.document) {
-      get().setDocument(document);
-      set({ selectedLayerId: document.layers.at(-1)?.id ?? null });
-    }
-  },
   // 撤销和重做交换当前快照与目标栈顶，保持两个栈的对称性。
   undo: () => {
     const state = get();

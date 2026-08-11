@@ -4,7 +4,7 @@ import "./globals.css";
 
 // 根布局统一声明页面元数据、语言以及所有路由共享的全局样式。
 export const metadata: Metadata = {
-  title: "直到大地变成一颗酸橙",
+  title: "直到照片变成酸橙味",
   description: "浏览器本地艺术字与图片合成编辑器",
   icons: {
     icon: [{ url: "/icons/orange.svg", type: "image/svg+xml" }],

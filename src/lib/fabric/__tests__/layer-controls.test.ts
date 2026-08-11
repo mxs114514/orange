@@ -8,6 +8,30 @@ class TestControl {
   }
 }
 
+function createCanvasContext() {
+  const moveTo = vi.fn();
+  const lineTo = vi.fn();
+  const rotate = vi.fn();
+
+  return {
+    moveTo,
+    lineTo,
+    rotate,
+    context: {
+      save: vi.fn(),
+      restore: vi.fn(),
+      translate: vi.fn(),
+      rotate,
+      beginPath: vi.fn(),
+      arc: vi.fn(),
+      fill: vi.fn(),
+      stroke: vi.fn(),
+      moveTo,
+      lineTo,
+    } as unknown as CanvasRenderingContext2D,
+  };
+}
+
 describe("图层选中控件", () => {
   it("在四角放置旋转、删除、镜像和等比缩放控件", () => {
     const onDelete = vi.fn();
@@ -72,5 +96,59 @@ describe("图层选中控件", () => {
     deleteControl.mouseUpHandler({}, { target: { layerId: "text-1" } }, 0, 0);
 
     expect(onDelete).toHaveBeenCalledWith("text-1");
+  });
+
+  it("将旋转箭头置于弧线端点，并让镜像箭头与中线留出对称间隔", () => {
+    const fabric = {
+      Control: TestControl,
+      controlsUtils: {
+        scalingEqually: vi.fn(),
+        rotationWithSnapping: vi.fn(),
+        wrapWithFixedAnchor: vi.fn((handler) => handler),
+      },
+    } as unknown as FabricModule;
+    const controls = createLayerControls(fabric, vi.fn(), vi.fn());
+    const rotate = controls.rotate as unknown as {
+      render: (context: CanvasRenderingContext2D, left: number, top: number) => void;
+    };
+    const flip = controls.flip as unknown as {
+      render: (context: CanvasRenderingContext2D, left: number, top: number) => void;
+    };
+    const rotateContext = createCanvasContext();
+    const flipContext = createCanvasContext();
+
+    rotate.render(rotateContext.context, 0, 0);
+    flip.render(flipContext.context, 0, 0);
+
+    expect(rotateContext.moveTo).toHaveBeenCalledWith(
+      9 * Math.cos(Math.PI * 1.45),
+      9 * Math.sin(Math.PI * 1.45),
+    );
+    expect(flipContext.moveTo).toHaveBeenCalledWith(-12, 0);
+    expect(flipContext.lineTo).toHaveBeenCalledWith(-5, -5);
+    expect(flipContext.lineTo).toHaveBeenCalledWith(-5, 5);
+    expect(flipContext.moveTo).toHaveBeenCalledWith(12, 0);
+    expect(flipContext.lineTo).toHaveBeenCalledWith(5, -5);
+    expect(flipContext.lineTo).toHaveBeenCalledWith(5, 5);
+  });
+
+  it("将右下缩放图标顺时针旋转九十度", () => {
+    const fabric = {
+      Control: TestControl,
+      controlsUtils: {
+        scalingEqually: vi.fn(),
+        rotationWithSnapping: vi.fn(),
+        wrapWithFixedAnchor: vi.fn((handler) => handler),
+      },
+    } as unknown as FabricModule;
+    const controls = createLayerControls(fabric, vi.fn(), vi.fn());
+    const scale = controls.scale as unknown as {
+      render: (context: CanvasRenderingContext2D, left: number, top: number) => void;
+    };
+    const context = createCanvasContext();
+
+    scale.render(context.context, 0, 0);
+
+    expect(context.rotate).toHaveBeenCalledWith(Math.PI / 4);
   });
 });

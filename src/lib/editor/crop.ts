@@ -48,8 +48,13 @@ export function applyCanvasCrop(document: EditorDocument, frame: CropFrame): Edi
       hasBaseImage = true;
       return {
         ...layer,
-        cropX: layer.cropX + normalizedFrame.left,
-        cropY: layer.cropY + normalizedFrame.top,
+        x: normalizedFrame.width / 2,
+        y: normalizedFrame.height / 2,
+        scaleX: 1,
+        scaleY: 1,
+        rotation: 0,
+        cropX: (layer.cropX ?? 0) + normalizedFrame.left,
+        cropY: (layer.cropY ?? 0) + normalizedFrame.top,
         cropWidth: normalizedFrame.width,
         cropHeight: normalizedFrame.height,
       };

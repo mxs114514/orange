@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { ImagePlus, ZoomIn, ZoomOut } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, ImagePlus, Scissors, X, ZoomIn, ZoomOut } from "lucide-react";
+import Image from "next/image";
 import { createBaseImageLayer } from "@/lib/editor/image-layer";
 import { getImageNaturalSize } from "@/lib/editor/image-size";
 import { getNextLayerScale, getNextPreviewZoom } from "@/lib/editor/zoom";
@@ -13,9 +14,13 @@ import { useEditorStore } from "@/store/editor-store";
 // 将领域文档同步到 Fabric 画布；滚轮与双指只缩放当前选中的图层。
 export function CanvasEditor() {
   const canvasElement = useRef<HTMLCanvasElement>(null);
+  const stageElement = useRef<HTMLDivElement>(null);
+  const cropFrame = useRef<import("fabric").Rect | null>(null);
   const fabricCanvas = useRef<import("fabric").Canvas | null>(null);
+  const fabricModule = useRef<typeof import("fabric") | null>(null);
   const layerZoomTimer = useRef<number | null>(null);
   const removePinchListeners = useRef<(() => void) | null>(null);
+  const syncVersion = useRef(0);
   const editorDocument = useEditorStore((state) => state.document);
   const previewZoom = useEditorStore((state) => state.previewZoom);
   const selectedLayerId = useEditorStore((state) => state.selectedLayerId);
@@ -24,6 +29,17 @@ export function CanvasEditor() {
   const removeLayer = useEditorStore((state) => state.removeLayer);
   const setBaseImage = useEditorStore((state) => state.setBaseImage);
   const setPreviewZoom = useEditorStore((state) => state.setPreviewZoom);
+  const cropCanvas = useEditorStore((state) => state.cropCanvas);
+  const isCropping = useEditorStore((state) => state.isCropping);
+  const setCropping = useEditorStore((state) => state.setCropping);
+  const [canvasReady, setCanvasReady] = useState(false);
+  const actionsRef = useRef({ selectLayer, updateLayer, removeLayer });
+  const renderedDocumentRef = useRef(editorDocument);
+  const hasBaseImage = editorDocument.layers.some((layer) => layer.assetKind === "upload");
+
+  useEffect(() => {
+    actionsRef.current = { selectLayer, updateLayer, removeLayer };
+  }, [removeLayer, selectLayer, updateLayer]);
 
   const onBaseImageUpload = async (file: File | undefined) => {
     if (!file) return;
@@ -35,6 +51,7 @@ export function CanvasEditor() {
     try {
       const size = await getImageNaturalSize(source);
       setBaseImage(createBaseImageLayer({ source, name: file.name, ...size }), size);
+      stageElement.current?.scrollTo({ left: 0, top: 0 });
       reportRumEvent({
         name: "上传背景图",
         ext1: file.type,
@@ -51,7 +68,7 @@ export function CanvasEditor() {
     const commitLayerScale = (layerId: string, scale: number) => {
       if (layerZoomTimer.current) window.clearTimeout(layerZoomTimer.current);
       layerZoomTimer.current = window.setTimeout(() => {
-        updateLayer(layerId, { scaleX: scale, scaleY: scale });
+        actionsRef.current.updateLayer(layerId, { scaleX: scale, scaleY: scale });
         layerZoomTimer.current = null;
       }, 1000);
     };
@@ -59,35 +76,49 @@ export function CanvasEditor() {
     async function initialize() {
       if (!canvasElement.current) return;
       const fabric = await import("fabric");
+      if (cancelled) return;
+      fabricModule.current = fabric;
       if (!fabricCanvas.current) {
         fabricCanvas.current = new fabric.Canvas(canvasElement.current, {
           preserveObjectStacking: true,
           selection: false,
-          backgroundColor: "#fff",
+          backgroundColor: "transparent",
         });
         setActiveFabricCanvas(fabricCanvas.current);
       }
       if (cancelled || !fabricCanvas.current) return;
 
-      removePinchListeners.current?.();
-      removePinchListeners.current = null;
-      fabricCanvas.current.off();
-      await syncFabricCanvas(
-        fabricCanvas.current,
-        fabric,
-        editorDocument,
-        selectLayer,
-        updateLayer,
-        selectedLayerId,
-        removeLayer,
-        useEditorStore.getState().previewZoom,
-      );
-      if (cancelled || !fabricCanvas.current) return;
-
       const canvas = fabricCanvas.current;
+      canvas.on("selection:created", ({ selected }) =>
+        actionsRef.current.selectLayer((selected?.[0] as FabricLayer | undefined)?.layerId ?? null),
+      );
+      canvas.on("selection:updated", ({ selected }) =>
+        actionsRef.current.selectLayer((selected?.[0] as FabricLayer | undefined)?.layerId ?? null),
+      );
+      canvas.on("selection:cleared", () => actionsRef.current.selectLayer(null));
+      // 拖拽或缩放结束后只写入领域状态与撤销记录，当前 Fabric 对象保持不变。
+      canvas.on("object:modified", ({ target }) => {
+        const object = target as FabricLayer | undefined;
+        if (!object?.layerId) return;
+        if (object.layerAssetKind === "upload") return;
+        const layer = useEditorStore.getState().document.layers.find((item) => item.id === object.layerId);
+        if (layer?.assetKind === "upload") {
+          object.set({ left: layer.x, top: layer.y, scaleX: layer.scaleX, scaleY: layer.scaleY, angle: layer.rotation });
+          object.setCoords();
+          return;
+        }
+        actionsRef.current.updateLayer(object.layerId, {
+          x: object.left ?? 0,
+          y: object.top ?? 0,
+          scaleX: object.scaleX ?? 1,
+          scaleY: object.scaleY ?? 1,
+          rotation: object.angle ?? 0,
+          opacity: object.opacity ?? 1,
+        });
+      });
       const scaleSelectedLayer = (nextScale: number) => {
         const object = canvas.getActiveObject() as FabricLayer | undefined;
-        if (!object?.layerId) return false;
+        if (!object?.layerId || object.layerAssetKind === "upload") return false;
         object.set({ scaleX: nextScale, scaleY: nextScale });
         canvas.requestRenderAll();
         commitLayerScale(object.layerId, nextScale);
@@ -141,41 +172,100 @@ export function CanvasEditor() {
         target.removeEventListener("pointerup", onPointerEnd);
         target.removeEventListener("pointercancel", onPointerEnd);
       };
+      setCanvasReady(true);
     }
 
     void initialize();
     return () => {
       cancelled = true;
-      removePinchListeners.current?.();
-    };
-  }, [editorDocument, removeLayer, selectLayer, selectedLayerId, updateLayer]);
-
-  useEffect(() => {
-    if (fabricCanvas.current) fitFabricCanvas(fabricCanvas.current, editorDocument, previewZoom);
-  }, [editorDocument, previewZoom]);
-
-  useEffect(() => {
-    const onResize = () => {
-      if (fabricCanvas.current)
-        fitFabricCanvas(fabricCanvas.current, editorDocument, useEditorStore.getState().previewZoom);
-    };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [editorDocument]);
-
-  useEffect(() => {
-    return () => {
+      syncVersion.current += 1;
       if (layerZoomTimer.current) window.clearTimeout(layerZoomTimer.current);
       removePinchListeners.current?.();
+      removePinchListeners.current = null;
       void fabricCanvas.current?.dispose();
+      fabricCanvas.current = null;
+      fabricModule.current = null;
       setActiveFabricCanvas(null);
     };
   }, []);
 
+  useEffect(() => {
+    const canvas = fabricCanvas.current;
+    const fabric = fabricModule.current;
+    if (!canvasReady || !canvas || !fabric) return;
+    const version = ++syncVersion.current;
+    void syncFabricCanvas(
+      canvas,
+      fabric,
+      editorDocument,
+      selectedLayerId,
+      actionsRef.current.removeLayer,
+      previewZoom,
+      () => version === syncVersion.current,
+      (id) => {
+        const layer = useEditorStore.getState().document.layers.find((item) => item.id === id);
+        if (layer?.assetKind === "sticker") actionsRef.current.updateLayer(id, { flipX: !layer.flipX });
+      },
+    ).then((applied) => {
+      if (applied && version === syncVersion.current) renderedDocumentRef.current = editorDocument;
+    });
+  }, [canvasReady, editorDocument, previewZoom]);
+
+  useEffect(() => {
+    if (fabricCanvas.current && canvasReady)
+      fitFabricCanvas(fabricCanvas.current, renderedDocumentRef.current, previewZoom);
+  }, [canvasReady, previewZoom]);
+
+  useEffect(() => {
+    const onResize = () => {
+      if (fabricCanvas.current)
+        fitFabricCanvas(fabricCanvas.current, renderedDocumentRef.current, useEditorStore.getState().previewZoom);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const removeCropFrame = () => {
+    const canvas = fabricCanvas.current;
+    if (canvas && cropFrame.current) canvas.remove(cropFrame.current);
+    cropFrame.current = null;
+    setCropping(false);
+    canvas?.requestRenderAll();
+  };
+
+  const startCrop = () => {
+    const canvas = fabricCanvas.current;
+    const fabric = fabricModule.current;
+    if (!canvas || !fabric || !editorDocument.layers.some((layer) => layer.assetKind === "upload")) return;
+    canvas.discardActiveObject();
+    const frame = new fabric.Rect({ left: 0, top: 0, width: editorDocument.width, height: editorDocument.height, fill: "transparent", stroke: "#176691", strokeWidth: 2, strokeDashArray: [8, 6], lockRotation: true, minScaleLimit: 64 / Math.min(editorDocument.width, editorDocument.height), originX: "left", originY: "top" });
+    cropFrame.current = frame;
+    canvas.add(frame);
+    canvas.setActiveObject(frame);
+    setCropping(true);
+    canvas.requestRenderAll();
+  };
+
+  const confirmCrop = () => {
+    const frame = cropFrame.current;
+    if (!frame) return;
+    cropCanvas({ left: frame.left ?? 0, top: frame.top ?? 0, width: (frame.width ?? 0) * (frame.scaleX ?? 1), height: (frame.height ?? 0) * (frame.scaleY ?? 1) });
+    removeCropFrame();
+  };
+
   return (
     <>
-      <div className={`canvas-stage canvas-${editorDocument.previewBackground}`}>
+      <div ref={stageElement} className={`canvas-stage canvas-${editorDocument.previewBackground}`}>
         <canvas ref={canvasElement} aria-label="图片贴图编辑画布" />
+        {!hasBaseImage && (
+          <Image
+            className="canvas-empty-illustration"
+            src="/assets/empty-canvas-illustration.webp"
+            alt="暂无待处理图片，请先上传一张吧"
+            width={1024}
+            height={1024}
+          />
+        )}
         <label className="canvas-upload-button">
           <ImagePlus size={16} />
           上传/替换背景图
@@ -195,6 +285,7 @@ export function CanvasEditor() {
         >
           <ZoomOut size={17} />
         </button>
+        <output className="canvas-preview-zoom" aria-live="polite">{Math.round(previewZoom * 100)}%</output>
         <button
           type="button"
           aria-label="放大画布预览"
@@ -203,6 +294,9 @@ export function CanvasEditor() {
         >
           <ZoomIn size={17} />
         </button>
+        <div className="canvas-crop-actions">
+          {isCropping ? <><button type="button" onClick={removeCropFrame}><X size={15} />取消</button><button type="button" onClick={confirmCrop}><Check size={15} />确认裁剪</button></> : <button type="button" onClick={startCrop} disabled={!editorDocument.layers.some((layer) => layer.assetKind === "upload")}><Scissors size={15} />裁剪</button>}
+        </div>
       </div>
     </>
   );

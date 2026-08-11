@@ -33,6 +33,10 @@ describe("editor store", () => {
     });
   });
 
+  it("以默认提示插画的尺寸初始化空画布", () => {
+    expect(createInitialDocument()).toMatchObject({ width: 1024, height: 1024 });
+  });
+
   it("uses the new base-image size and clears all existing stickers", () => {
     const sticker = createImageLayer("sticker-1", "sticker");
     const firstBaseImage = createImageLayer("base-1", "upload");
@@ -51,14 +55,12 @@ describe("editor store", () => {
     expect(useEditorStore.getState().selectedLayerId).toBe(secondBaseImage.id);
   });
 
-  it("routes generic base-image additions through replacement and blocks base-image copies", () => {
+  it("routes generic base-image additions through replacement", () => {
     const firstBaseImage = createImageLayer("base-1", "upload");
     const secondBaseImage = createImageLayer("base-2", "upload");
 
     useEditorStore.getState().addLayer(firstBaseImage);
     useEditorStore.getState().addLayer(secondBaseImage);
-    useEditorStore.getState().duplicateSelectedLayer();
-
     expect(useEditorStore.getState().document.layers).toEqual([secondBaseImage]);
   });
 

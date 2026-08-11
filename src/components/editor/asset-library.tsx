@@ -11,6 +11,7 @@ import { useEditorStore } from "@/store/editor-store";
 export function AssetLibrary() {
   const addLayer = useEditorStore((state) => state.addLayer);
   const document = useEditorStore((state) => state.document);
+  const isCropping = useEditorStore((state) => state.isCropping);
   const [activeCategoryId, setActiveCategoryId] = useState(stickerCategories[0].id);
   const activeCategory = stickerCategories.find((category) => category.id === activeCategoryId) ?? stickerCategories[0];
   // 素材库只创建贴图，背景图上传由画布中的独立入口负责。
@@ -34,12 +35,13 @@ export function AssetLibrary() {
           <h2>贴图素材</h2>
         </div>
       </div>
-      <label className="upload-button">
+      <label className="upload-button" aria-disabled={isCropping}>
         <Upload size={16} />
         上传自定义贴图
         <input
           type="file"
           accept="image/png,image/jpeg,image/webp"
+          disabled={isCropping}
           onChange={(event) => onStickerUpload(event.target.files?.[0])}
         />
       </label>
@@ -52,6 +54,7 @@ export function AssetLibrary() {
             aria-selected={category.id === activeCategoryId}
             className={category.id === activeCategoryId ? "is-active" : ""}
             onClick={() => setActiveCategoryId(category.id)}
+            disabled={isCropping}
           >
             {category.name}
           </button>
@@ -59,8 +62,8 @@ export function AssetLibrary() {
       </div>
       <div className="asset-grid">
         {activeCategory.assets.map((asset) => (
-          <button key={asset.id} onClick={() => addSticker(asset.source, asset.name, "内置贴图", activeCategoryId)}>
-            <img src={asset.thumbnail} alt="" />
+          <button key={asset.id} disabled={isCropping} onClick={() => addSticker(asset.source, asset.name, "内置贴图", activeCategoryId)}>
+            <img src={asset.thumbnail} alt="" loading="lazy" decoding="async" />
             <span>{asset.name}</span>
           </button>
         ))}

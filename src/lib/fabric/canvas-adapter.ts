@@ -1,7 +1,7 @@
-import type { EditorDocument, EditorLayer } from "@/types/editor";
+import type { EditorDocument } from "@/types/editor";
 import { getCanvasPreviewZoom } from "@/lib/editor/canvas-size";
 import type { FabricLayer, FabricModule } from "./layer-factory";
-import { buildFabricLayer } from "./layer-factory";
+import { applyFabricLayerProps, buildFabricLayer } from "./layer-factory";
 
 // 导出面板与画布组件不在同一 React 分支，通过此受控引用共享当前实例。
 let activeCanvas: import("fabric").Canvas | null = null;
@@ -49,42 +49,49 @@ export async function syncFabricCanvas(
   canvas: import("fabric").Canvas,
   fabric: FabricModule,
   document: EditorDocument,
-  onSelect: (id: string | null) => void,
-  onTransform: (id: string, patch: Partial<EditorLayer>) => void,
   selectedLayerId: string | null = null,
   onDelete: (id: string) => void = () => undefined,
   previewZoom = 1,
+  isCurrent: () => boolean = () => true,
+  onFlip: (id: string) => void = () => undefined,
 ) {
-  // 每次以领域文档重建对象，避免 Fabric 可变对象成为第二份状态来源。
-  canvas.setDimensions({ width: document.width, height: document.height });
-  canvas.clear();
-  // Fabric 的 clear 会重置 backgroundColor，需在重建对象后恢复白色画布。
-  canvas.backgroundColor = "#fff";
-  const objects = await Promise.all(
-    document.layers.map((layer) => buildFabricLayer(fabric, layer, onDelete)),
+  const existingById = new Map(
+    canvas
+      .getObjects()
+      .map((object) => object as FabricLayer)
+      .filter((object): object is FabricLayer & { layerId: string } => Boolean(object.layerId))
+      .map((object) => [object.layerId, object]),
   );
-  objects.forEach((object) => canvas.add(object));
+  const layersToCreate = document.layers.filter((layer) => {
+    const object = existingById.get(layer.id);
+    return !object || object.layerSource !== layer.source;
+  });
+  // 新图片必须先解码完成，旧画面才能被替换，避免用户看到空白画布。
+  const createdObjects = new Map(
+    await Promise.all(
+      layersToCreate.map(async (layer) => [layer.id, await buildFabricLayer(fabric, layer, onDelete, onFlip)] as const),
+    ),
+  );
+  // 后发的同步已经接管画布时，丢弃本次异步结果，不能覆盖较新的编辑状态。
+  if (!isCurrent()) return false;
+
+  const layerIds = new Set(document.layers.map((layer) => layer.id));
+  existingById.forEach((object, id) => {
+    if (!layerIds.has(id) || createdObjects.has(id)) canvas.remove(object);
+  });
+  document.layers.forEach((layer) => {
+    const object = createdObjects.get(layer.id) ?? existingById.get(layer.id);
+    if (!object) return;
+    if (createdObjects.has(layer.id)) canvas.add(object);
+    else applyFabricLayerProps(object, layer, fabric, onDelete, onFlip);
+  });
+  const objects = document.layers.flatMap((layer) => {
+    const object = createdObjects.get(layer.id) ?? existingById.get(layer.id);
+    return object ? [object] : [];
+  });
+  objects.forEach((object, index) => canvas.moveObjectTo(object, index));
   restoreFabricSelection(canvas, objects, selectedLayerId);
   fitFabricCanvas(canvas, document, previewZoom);
-  canvas.on("selection:created", ({ selected }) =>
-    onSelect((selected?.[0] as FabricLayer | undefined)?.layerId ?? null),
-  );
-  canvas.on("selection:updated", ({ selected }) =>
-    onSelect((selected?.[0] as FabricLayer | undefined)?.layerId ?? null),
-  );
-  canvas.on("selection:cleared", () => onSelect(null));
-  // 拖拽或缩放结束后仅提交变换字段，其他图层属性保持不变。
-  canvas.on("object:modified", ({ target }) => {
-    const object = target as FabricLayer | undefined;
-    if (!object?.layerId) return;
-    onTransform(object.layerId, {
-      x: object.left ?? 0,
-      y: object.top ?? 0,
-      scaleX: object.scaleX ?? 1,
-      scaleY: object.scaleY ?? 1,
-      rotation: object.angle ?? 0,
-      opacity: object.opacity ?? 1,
-    });
-  });
   canvas.requestRenderAll();
+  return true;
 }

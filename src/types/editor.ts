@@ -36,10 +36,18 @@ export type StickerImageLayer = ImageLayerBase & {
   flipX: boolean;
 };
 
-export type ImageLayer = BaseImageLayer | StickerImageLayer;
+// 兼容既有文档与测试构造器；新建背景和贴图始终由工厂填充对应字段。
+export type ImageLayer = ImageLayerBase & {
+  assetKind: "upload" | "sticker";
+  cropX?: number;
+  cropY?: number;
+  cropWidth?: number;
+  cropHeight?: number;
+  flipX?: boolean;
+};
 
 // 可编辑文档只保存背景图和贴图，两者通过 assetKind 形成可收窄的联合类型。
-export type EditorLayer = BaseImageLayer | StickerImageLayer;
+export type EditorLayer = ImageLayer;
 
 // 编辑文档是可撤销、可重建画布的唯一业务数据来源。
 export type EditorDocument = {

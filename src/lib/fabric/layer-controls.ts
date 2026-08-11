@@ -33,7 +33,7 @@ function renderScaleControl(context: CanvasRenderingContext2D, left: number, top
   drawControlBase(context, left, top, "#ffffff");
   context.save();
   context.translate(left, top);
-  context.rotate(-Math.PI / 4);
+  context.rotate(Math.PI / 4);
   context.strokeStyle = "#183047";
   context.lineWidth = 2.5;
   context.lineCap = "round";
@@ -54,6 +54,11 @@ function renderScaleControl(context: CanvasRenderingContext2D, left: number, top
 }
 
 function renderRotateControl(context: CanvasRenderingContext2D, left: number, top: number) {
+  const radius = 9;
+  const arcEndAngle = Math.PI * 1.45;
+  const arrowX = radius * Math.cos(arcEndAngle);
+  const arrowY = radius * Math.sin(arcEndAngle);
+
   drawControlBase(context, left, top, "#ffffff");
   context.save();
   context.translate(left, top);
@@ -61,12 +66,13 @@ function renderRotateControl(context: CanvasRenderingContext2D, left: number, to
   context.lineWidth = 2.5;
   context.lineCap = "round";
   context.beginPath();
-  context.arc(0, 0, 9, -0.25, Math.PI * 1.45);
+  context.arc(0, 0, radius, -0.25, arcEndAngle);
   context.stroke();
   context.beginPath();
-  context.moveTo(-9, -2);
-  context.lineTo(-9, 5);
-  context.lineTo(-3, 4);
+  context.moveTo(arrowX, arrowY);
+  context.lineTo(arrowX - 6, arrowY + 3);
+  context.moveTo(arrowX, arrowY);
+  context.lineTo(arrowX - 2, arrowY + 6);
   context.stroke();
   context.restore();
 }
@@ -81,14 +87,14 @@ function renderFlipControl(context: CanvasRenderingContext2D, left: number, top:
   context.beginPath();
   context.moveTo(0, -10);
   context.lineTo(0, 10);
-  context.moveTo(-10, 0);
-  context.lineTo(-3, -5);
-  context.moveTo(-10, 0);
-  context.lineTo(-3, 5);
-  context.moveTo(10, 0);
-  context.lineTo(3, -5);
-  context.moveTo(10, 0);
-  context.lineTo(3, 5);
+  context.moveTo(-12, 0);
+  context.lineTo(-5, -5);
+  context.moveTo(-12, 0);
+  context.lineTo(-5, 5);
+  context.moveTo(12, 0);
+  context.lineTo(5, -5);
+  context.moveTo(12, 0);
+  context.lineTo(5, 5);
   context.stroke();
   context.restore();
 }
