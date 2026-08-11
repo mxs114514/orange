@@ -3,5 +3,7 @@ node_modules/
 .next/
 out/
 .playwright-cli/
+.superpowers/
+.worktrees/
 *.tsbuildinfo
 editor-*.png
