@@ -13,6 +13,7 @@
 ## 文件结构
 
 - 修改：`src/components/editor/editor-shell.tsx` — 顶栏信任提示、引言和步骤标题。
+- 修改：`src/components/editor/canvas-editor.tsx` — 画布卡标题、步骤标识和上传说明的语义承载点。
 - 修改：`src/components/editor/asset-library.tsx` — 素材区的步骤语义与辅助说明。
 - 修改：`src/components/editor/export-panel.tsx` — 作品操作分区标题。
 - 修改：`src/app/globals.css` — 视觉令牌、双栏工作区、连续右栏和响应式规则。
@@ -44,13 +45,14 @@ git commit -m "test: define warm paper editor layout"
 
 **Files:**
 - Modify: `src/components/editor/editor-shell.tsx`
+- Modify: `src/components/editor/canvas-editor.tsx`
 - Modify: `src/components/editor/asset-library.tsx`
 - Modify: `src/components/editor/export-panel.tsx`
 - Modify: `src/app/globals.css`
 
 - [ ] **Step 1：补充最小页面语义**
 
-在外壳中加入品牌副标题、浏览器本地处理提示及 `01`/`02` 文案；不改变事件处理、状态读取或组件层级的功能归属。
+在外壳中加入品牌副标题和浏览器本地处理提示；在 `CanvasEditor` 中加入 `01` 背景图与画布标题及上传说明，在素材区加入 `02` 文案；不改变事件处理、状态读取或组件层级的功能归属。
 
 - [ ] **Step 2：替换全局视觉令牌与桌面布局**
 
@@ -71,7 +73,7 @@ Run: `npm test -- src/components/editor/__tests__/editor-shell-header.test.ts sr
 - [ ] **Step 6：提交实现**
 
 ```bash
-git add src/app/globals.css src/components/editor/editor-shell.tsx src/components/editor/asset-library.tsx src/components/editor/export-panel.tsx
+git add src/app/globals.css src/components/editor/editor-shell.tsx src/components/editor/canvas-editor.tsx src/components/editor/asset-library.tsx src/components/editor/export-panel.tsx
 git commit -m "feat: add warm paper editor workspace"
 ```
 
@@ -93,7 +95,7 @@ Expected: 构建成功。
 
 - [ ] **Step 3：在 1440px 与 390px 视口检查页面**
 
-确认桌面端左右卡顶线、右栏连续外观、黄色导出主操作，以及窄屏单列和无横向溢出。
+运行 `npm run dev`，在浏览器分别设置 1440×900 与 390×844 视口；确认桌面端左右卡顶线、右栏连续外观、黄色导出主操作，以及窄屏单列和无横向溢出。
 
 - [ ] **Step 4：提交验证后的微调（如有）**
 
