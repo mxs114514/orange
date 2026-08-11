@@ -5,27 +5,29 @@ import { describe, expect, it } from "vitest";
 const globalStyles = readFileSync(resolve(process.cwd(), "src/app/globals.css"), "utf8");
 
 describe("保存作品面板样式", () => {
-  it("使用与其他面板一致的浅色表面，并保留黄色导出按钮", () => {
-    expect(globalStyles).toMatch(/\.export-panel\s*\{[\s\S]*?background:\s*rgba\(255, 255, 255, 0\.76\)/);
-    expect(globalStyles).not.toContain("linear-gradient(135deg, #153f5c, #176fa0)");
-    expect(globalStyles).toMatch(/\.export-actions \.primary-button\s*\{[\s\S]*?background:\s*#ffd559/);
+  it("使用暖纸方格背景、深墨文字和淡紫品牌强调", () => {
+    expect(globalStyles).toContain("--paper: #fff8f1");
+    expect(globalStyles).toContain("--ink: #29263a");
+    expect(globalStyles).toContain("--purple: #8170db");
+    expect(globalStyles).toMatch(/\.editor-layout\s*\{[\s\S]*?linear-gradient\(rgba\(234, 197, 181, 0\.38\)/);
   });
 
-  it("让导出 PNG 按钮具备更突出的主操作尺寸与描边", () => {
-    expect(globalStyles).toMatch(/\.export-actions \.primary-button\s*\{[\s\S]*?min-height:\s*48px/);
-    expect(globalStyles).toMatch(/\.export-actions \.primary-button\s*\{[\s\S]*?border:\s*2px solid #c58a12/);
-    expect(globalStyles).toMatch(/\.export-actions \.primary-button\s*\{[\s\S]*?border-radius:\s*14px/);
-    expect(globalStyles).toMatch(/\.export-actions \.primary-button\s*\{[\s\S]*?font-size:\s*15px/);
+  it("让导出 PNG 按钮保留唯一的暖黄色主操作层级", () => {
+    expect(globalStyles).toMatch(/\.export-actions \.primary-button\s*\{[\s\S]*?background:\s*linear-gradient\(180deg, #ffe071, #ffcc49\)/);
+    expect(globalStyles).toMatch(/\.export-actions \.primary-button\s*\{[\s\S]*?box-shadow:\s*0 5px 0 #e5b433/);
   });
 
-  it("在桌面端为贴图与操作区保留固定的二比一高度，并仅滚动贴图网格", () => {
-    expect(globalStyles).toMatch(/\.right-column\s*\{[\s\S]*?grid-template-rows:\s*minmax\(0, 2fr\) minmax\(0, 1fr\)/);
+  it("将桌面端右栏合并为连续工作面板，并在窄屏回退为单列", () => {
+    expect(globalStyles).toMatch(/\.workspace\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\) 312px/);
+    expect(globalStyles).toMatch(/\.right-column\s*\{[\s\S]*?border-radius:\s*18px/);
+    expect(globalStyles).toMatch(/\.export-panel\s*\{[\s\S]*?border-top:\s*1px solid var\(--line\)/);
+    expect(globalStyles).toMatch(/@media \(max-width: 820px\)\s*\{[\s\S]*?\.workspace\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\)/);
+  });
+
+  it("仅让贴图网格滚动，避免右栏整体失去连续性", () => {
     expect(globalStyles).toMatch(/\.assets\s*\{[\s\S]*?overflow:\s*hidden/);
     expect(globalStyles).toMatch(/\.asset-grid\s*\{[\s\S]*?overflow-y:\s*auto/);
-  });
-
-  it("为贴图素材区使用浅黄色背景", () => {
-    expect(globalStyles).toMatch(/\.assets\s*\{[\s\S]*?background:\s*#fff7d6/);
+    expect(globalStyles).toMatch(/@media \(max-width: 820px\)\s*\{[\s\S]*?\.asset-grid\s*\{[\s\S]*?max-height:\s*440px/);
   });
 
   it("为贴图网格的每一行分配稳定高度，避免卡片溢出到下一行", () => {

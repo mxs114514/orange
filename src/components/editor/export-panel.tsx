@@ -75,7 +75,7 @@ export function ExportPanel() {
       <div className="export-copy">
         <h2>保存作品</h2>
         <span>
-          {editorDocument.width} × {editorDocument.height} px(当前尺寸)
+          {editorDocument.width} × {editorDocument.height} px · 当前尺寸
         </span>
       </div>
       <div className="export-actions">

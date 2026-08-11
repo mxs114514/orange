@@ -21,8 +21,8 @@ describe("编辑画布背景", () => {
     expect(globalStyles).toMatch(/\.canvas-container\s*\{[^}]*position:\s*relative;[^}]*z-index:\s*1;/);
   });
 
-  it("不使用棋盘格表示透明画布", () => {
-    expect(globalStyles).toMatch(/\.canvas-transparent\s*\{\s*background:\s*#eef7fb;/);
+  it("为透明画布保留中性的暖白表面，而非棋盘格", () => {
+    expect(globalStyles).toMatch(/\.canvas-transparent\s*\{\s*background:\s*#fffdf9;/);
     expect(globalStyles).not.toContain("linear-gradient(45deg, #c6d9e4 25%, transparent 25%)");
   });
 

@@ -32,8 +32,10 @@ export function AssetLibrary() {
     <section className="panel assets">
       <div className="panel-heading">
         <div>
+          <span className="panel-step">02</span>
           <h2>贴图素材</h2>
         </div>
+        <span className="panel-heading-note">可重复添加</span>
       </div>
       <label className="upload-button" aria-disabled={isCropping}>
         <Upload size={16} />

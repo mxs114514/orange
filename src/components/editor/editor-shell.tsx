@@ -12,17 +12,18 @@ export function EditorShell() {
         <div className="brand-mark" aria-hidden="false" role="img" aria-label="橙子标志">
           <img src="/icons/orange.svg" alt="橙子" />
         </div>
-        <h1>
-          直到照片变成酸橙味
-        </h1>
+        <span className="brand-name">酸橙像素小工具</span>
+        <span className="topbar-trust">图片只在本地浏览器中处理</span>
       </header>
+      <section className="editor-intro" aria-labelledby="editor-title">
+        <div>
+          <p className="eyebrow">一张照片，叠出你的专属酸橙味</p>
+          <h1 id="editor-title">让照片变成一张<span>酸橙味</span>的像素贴图</h1>
+        </div>
+        <p>上传背景图，再叠上角色、标题和自定义贴图；所有调整都发生在你的浏览器中。</p>
+      </section>
       <div className="workspace">
         <section className="canvas-column">
-          <div className="canvas-title">
-            <div>
-              <h2>上传背景图，叠加贴图</h2>
-            </div>
-          </div>
           <CanvasEditor />
         </section>
         <aside className="right-column">

@@ -255,6 +255,13 @@ export function CanvasEditor() {
 
   return (
     <>
+      <div className="canvas-panel-heading">
+        <div>
+          <span className="canvas-step">01</span>
+          <h2>背景图与画布</h2>
+        </div>
+        <span>拖放或点击上传</span>
+      </div>
       <div ref={stageElement} className={`canvas-stage canvas-${editorDocument.previewBackground}`}>
         <canvas ref={canvasElement} aria-label="图片贴图编辑画布" />
         {!hasBaseImage && (
