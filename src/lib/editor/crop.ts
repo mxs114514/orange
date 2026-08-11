@@ -9,6 +9,10 @@ export type CropFrame = {
 
 const MIN_CROP_SIZE = 64;
 
+function clamp(value: number, minimum: number, maximum: number) {
+  return Math.min(Math.max(value, minimum), maximum);
+}
+
 function normalizeCropFrame(frame: CropFrame): CropFrame {
   const normalized = {
     left: Math.floor(frame.left),
@@ -35,6 +39,20 @@ function assertValidCropFrame(document: EditorDocument, frame: CropFrame) {
   ) {
     throw new Error("裁剪框必须位于画布内，且宽高不得小于 64 像素");
   }
+}
+
+// Fabric 交互中的移动和缩放都复用此规则，确保裁剪框始终停留在背景图像范围内。
+export function constrainCropFrame(document: Pick<EditorDocument, "width" | "height">, frame: CropFrame): CropFrame {
+  const normalized = normalizeCropFrame(frame);
+  const width = clamp(normalized.width, MIN_CROP_SIZE, document.width);
+  const height = clamp(normalized.height, MIN_CROP_SIZE, document.height);
+
+  return {
+    left: clamp(normalized.left, 0, document.width - width),
+    top: clamp(normalized.top, 0, document.height - height),
+    width,
+    height,
+  };
 }
 
 // 裁剪只移动画布坐标原点；原始图片资源与画布外贴图均会保留，供撤销恢复。

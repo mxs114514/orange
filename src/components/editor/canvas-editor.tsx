@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, ImagePlus, Scissors, X, ZoomIn, ZoomOut } from "lucide-react";
 import Image from "next/image";
+import { constrainCropFrame } from "@/lib/editor/crop";
 import { createBaseImageLayer } from "@/lib/editor/image-layer";
 import { getImageNaturalSize } from "@/lib/editor/image-size";
 import { getNextLayerScale, getNextPreviewZoom } from "@/lib/editor/zoom";
@@ -16,6 +17,7 @@ export function CanvasEditor() {
   const canvasElement = useRef<HTMLCanvasElement>(null);
   const stageElement = useRef<HTMLDivElement>(null);
   const cropFrame = useRef<import("fabric").Rect | null>(null);
+  const cropUniformScaling = useRef<boolean | null>(null);
   const fabricCanvas = useRef<import("fabric").Canvas | null>(null);
   const fabricModule = useRef<typeof import("fabric") | null>(null);
   const layerZoomTimer = useRef<number | null>(null);
@@ -43,6 +45,7 @@ export function CanvasEditor() {
 
   const onBaseImageUpload = async (file: File | undefined) => {
     if (!file) return;
+    if (cropFrame.current) removeCropFrame();
     if (!/image\/(png|jpeg|webp)/.test(file.type) || file.size > 25 * 1024 * 1024) {
       alert("请选择 25 MB 以内的 PNG、JPG 或 WebP 图片。");
       return;
@@ -50,6 +53,11 @@ export function CanvasEditor() {
     const source = URL.createObjectURL(file);
     try {
       const size = await getImageNaturalSize(source);
+      if (size.width < 64 || size.height < 64) {
+        URL.revokeObjectURL(source);
+        alert("请选择宽高不小于 64 像素的图片。");
+        return;
+      }
       setBaseImage(createBaseImageLayer({ source, name: file.name, ...size }), size);
       stageElement.current?.scrollTo({ left: 0, top: 0 });
       reportRumEvent({
@@ -89,6 +97,31 @@ export function CanvasEditor() {
       if (cancelled || !fabricCanvas.current) return;
 
       const canvas = fabricCanvas.current;
+      const constrainCropFrameToCanvas = ({ target }: { target?: import("fabric").FabricObject }) => {
+        const frame = cropFrame.current;
+        if (!frame || target !== frame) return;
+        const frameWidth = frame.width ?? 0;
+        const frameHeight = frame.height ?? 0;
+        if (!frameWidth || !frameHeight) return;
+
+        const document = useEditorStore.getState().document;
+        const constrained = constrainCropFrame(document, {
+          left: frame.left ?? 0,
+          top: frame.top ?? 0,
+          width: frameWidth * (frame.scaleX ?? 1),
+          height: frameHeight * (frame.scaleY ?? 1),
+        });
+        frame.set({
+          left: constrained.left,
+          top: constrained.top,
+          scaleX: constrained.width / frameWidth,
+          scaleY: constrained.height / frameHeight,
+        });
+        frame.setCoords();
+        canvas.requestRenderAll();
+      };
+      canvas.on("object:moving", constrainCropFrameToCanvas);
+      canvas.on("object:scaling", constrainCropFrameToCanvas);
       canvas.on("selection:created", ({ selected }) =>
         actionsRef.current.selectLayer((selected?.[0] as FabricLayer | undefined)?.layerId ?? null),
       );
@@ -228,7 +261,9 @@ export function CanvasEditor() {
   const removeCropFrame = () => {
     const canvas = fabricCanvas.current;
     if (canvas && cropFrame.current) canvas.remove(cropFrame.current);
+    if (canvas && cropUniformScaling.current !== null) canvas.uniformScaling = cropUniformScaling.current;
     cropFrame.current = null;
+    cropUniformScaling.current = null;
     setCropping(false);
     canvas?.requestRenderAll();
   };
@@ -236,9 +271,44 @@ export function CanvasEditor() {
   const startCrop = () => {
     const canvas = fabricCanvas.current;
     const fabric = fabricModule.current;
-    if (!canvas || !fabric || !editorDocument.layers.some((layer) => layer.assetKind === "upload")) return;
+    if (!canvas || !fabric || cropFrame.current || !editorDocument.layers.some((layer) => layer.assetKind === "upload")) return;
     canvas.discardActiveObject();
-    const frame = new fabric.Rect({ left: 0, top: 0, width: editorDocument.width, height: editorDocument.height, fill: "transparent", stroke: "#176691", strokeWidth: 2, strokeDashArray: [8, 6], lockRotation: true, minScaleLimit: 64 / Math.min(editorDocument.width, editorDocument.height), originX: "left", originY: "top" });
+    cropUniformScaling.current = canvas.uniformScaling;
+    canvas.uniformScaling = false;
+    const frame = new fabric.Rect({
+      left: 0,
+      top: 0,
+      width: editorDocument.width,
+      height: editorDocument.height,
+      fill: "rgba(255, 204, 73, 0.12)",
+      stroke: "#ff8a3d",
+      strokeWidth: 4,
+      strokeUniform: true,
+      borderColor: "#ff8a3d",
+      borderScaleFactor: 2,
+      cornerColor: "#fff4c7",
+      cornerStrokeColor: "#b85c17",
+      cornerSize: 14,
+      transparentCorners: false,
+      lockRotation: true,
+      lockSkewingX: true,
+      lockSkewingY: true,
+      lockScalingFlip: true,
+      minScaleLimit: 64 / Math.min(editorDocument.width, editorDocument.height),
+      originX: "left",
+      originY: "top",
+    });
+    frame.setControlsVisibility({
+      tl: true,
+      tr: true,
+      bl: true,
+      br: true,
+      ml: true,
+      mr: true,
+      mt: true,
+      mb: true,
+      mtr: false,
+    });
     cropFrame.current = frame;
     canvas.add(frame);
     canvas.setActiveObject(frame);
@@ -249,23 +319,38 @@ export function CanvasEditor() {
   const confirmCrop = () => {
     const frame = cropFrame.current;
     if (!frame) return;
-    cropCanvas({ left: frame.left ?? 0, top: frame.top ?? 0, width: (frame.width ?? 0) * (frame.scaleX ?? 1), height: (frame.height ?? 0) * (frame.scaleY ?? 1) });
+    const constrained = constrainCropFrame(editorDocument, {
+      left: frame.left ?? 0,
+      top: frame.top ?? 0,
+      width: (frame.width ?? 0) * (frame.scaleX ?? 1),
+      height: (frame.height ?? 0) * (frame.scaleY ?? 1),
+    });
+    cropCanvas(constrained);
     removeCropFrame();
   };
 
   return (
     <>
-      <div ref={stageElement} className={`canvas-stage canvas-${editorDocument.previewBackground}`}>
-        <canvas ref={canvasElement} aria-label="图片贴图编辑画布" />
-        {!hasBaseImage && (
-          <Image
-            className="canvas-empty-illustration"
-            src="/assets/empty-canvas-illustration.webp"
-            alt="暂无待处理图片，请先上传一张吧"
-            width={1024}
-            height={1024}
-          />
-        )}
+      <div className="canvas-panel-heading">
+        <div>
+          <span className="canvas-step">01</span>
+          <h2>背景图与画布</h2>
+        </div>
+        <span>拖放或点击上传</span>
+      </div>
+      <div className="canvas-stage-shell">
+        <div ref={stageElement} className={`canvas-stage ${hasBaseImage ? `canvas-${editorDocument.previewBackground}` : "canvas-empty-state"}`}>
+          <canvas ref={canvasElement} aria-label="图片贴图编辑画布" />
+          {!hasBaseImage && (
+            <Image
+              className="canvas-empty-illustration"
+              src="/assets/empty-canvas-illustration.webp"
+              alt="暂无待处理图片，请先上传一张吧"
+              width={1024}
+              height={1024}
+            />
+          )}
+        </div>
         <label className="canvas-upload-button">
           <ImagePlus size={16} />
           上传/替换背景图

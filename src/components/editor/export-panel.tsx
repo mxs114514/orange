@@ -75,20 +75,20 @@ export function ExportPanel() {
       <div className="export-copy">
         <h2>保存作品</h2>
         <span>
-          {editorDocument.width} × {editorDocument.height} px(当前尺寸)
+          {editorDocument.width} × {editorDocument.height} px · 当前尺寸
         </span>
       </div>
       <div className="export-actions">
-        <button className="primary-button" onClick={exportPng} disabled={isCropping || isExporting}>
-          <Download size={16} />
-          导出PNG
+        <button className="primary-button export-png-button" onClick={exportPng} disabled={isCropping || isExporting}>
+          <span className="export-png-button-icon" aria-hidden="true"><Download size={19} /></span>
+          <span className="export-png-button-copy">
+            <strong>{isExporting ? "正在生成图片" : "导出 PNG"}</strong>
+            <small>原始尺寸 PNG · 无水印</small>
+          </span>
         </button>
       </div>
       <ImageDialog open={isExporting} onClose={() => setIsExporting(false)} />
       <SaveImageDialog image={saveImage} filename={exportFilename} onClose={() => setSaveImage(null)} />
-      <p className="copyright-notice">
-        本网站由《明日方舟》游戏爱好者制作。网站内所使用的贴图素材版权归属于上海鹰角网络科技有限公司及其关联公司。
-      </p>
     </section>
   );
 }
